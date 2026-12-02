@@ -1,5 +1,7 @@
 {
+    "name": "nikishterev/air-quality-finder",
     "type": "project",
+    "description": "A historical air quality comparison tool for Bulgarian cities.",
     "license": "proprietary",
     "minimum-stability": "stable",
     "prefer-stable": true,
