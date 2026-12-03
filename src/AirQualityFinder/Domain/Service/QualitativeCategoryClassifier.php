@@ -84,6 +84,10 @@ final readonly class QualitativeCategoryClassifier
         ],
     ];
 
+    /**
+     * @throws UnsupportedMeasurementUnitException
+     * @throws UnclassifiedMeasurementException(
+     */
     public static function classify(
         PollutantAbbreviation $abbreviation,
         Concentration $concentration,

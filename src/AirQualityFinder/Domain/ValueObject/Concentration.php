@@ -22,6 +22,8 @@ final readonly class Concentration
      * @param non-empty-string $value
      *
      * @phpstan-assert numeric-string $value
+     *
+     * @throws InvalidConcentrationValueException
      */
     public function __construct(string $unit, string $value)
     {
