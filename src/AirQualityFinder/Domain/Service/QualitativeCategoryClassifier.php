@@ -86,7 +86,7 @@ final readonly class QualitativeCategoryClassifier
 
     /**
      * @throws UnsupportedMeasurementUnitException
-     * @throws UnclassifiedMeasurementException(
+     * @throws UnclassifiedMeasurementException
      */
     public static function classify(
         PollutantAbbreviation $abbreviation,
