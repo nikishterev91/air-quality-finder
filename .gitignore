@@ -8,10 +8,9 @@
 /vendor/
 ###< symfony/framework-bundle ###
 
-###> phpunit/phpunit ###
-/.phpunit.result.cache
-/phpunit.xml
-###< phpunit/phpunit ###
+###< symfony/generated-file ###
+/config/reference.php
+###< symfony/generated-file ###
 
 ###> friendsofphp/php-cs-fixer ###
 /.php-cs-fixer.php
