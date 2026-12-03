@@ -11,6 +11,9 @@ use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
+#[ORM\Table(name: 'sampling_points')]
+#[ORM\Index(name: 'idx_sampling_points_city_id', columns: ['city_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_sampling_points_external_id', columns: ['external_id'])]
 final class SamplingPoint
 {
     #[ORM\Id]
@@ -25,7 +28,7 @@ final class SamplingPoint
     #[ORM\JoinColumn(nullable: false)]
     private City $city;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
     /**

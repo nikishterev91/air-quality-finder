@@ -13,7 +13,7 @@ final readonly class Source
     #[ORM\Column(length: 255)]
     private string $origin;
 
-    #[ORM\Column(enumType: Derivation::class)]
+    #[ORM\Column(length: 10, enumType: Derivation::class)]
     private Derivation $derivation;
 
     /**

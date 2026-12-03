@@ -7,6 +7,8 @@ on:
       - dev
       - main
       - 'feature/**'
+      - 'bugfix/**'
+      - 'hotfix/**'
 
   pull_request:
     branches:
@@ -38,6 +40,12 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run database migrations
+        run: php bin/console doctrine:migrations:migrate --no-interaction
+
+      - name: Validate Doctrine Schema
+        run: php bin/console doctrine:schema:validate
 
       - name: Check code style
         run: vendor/bin/php-cs-fixer fix --dry-run --diff

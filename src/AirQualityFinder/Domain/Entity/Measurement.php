@@ -17,6 +17,9 @@ use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
+#[ORM\Table(name: 'measurements')]
+#[ORM\Index(name: 'idx_measurements_pollutant', columns: ['pollutant_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_measurements_sampling_point_pollutant_period', columns: ['sampling_point_id', 'pollutant_id', 'granularity', 'sampling_start', 'sampling_end'])]
 final class Measurement
 {
     #[ORM\Id]
@@ -27,10 +30,10 @@ final class Measurement
     #[ORM\Embedded(Concentration::class)]
     private Concentration $concentration;
 
-    #[ORM\Column(enumType: TemporalGranularity::class)]
+    #[ORM\Column(length: 10, enumType: TemporalGranularity::class)]
     private TemporalGranularity $granularity;
 
-    #[ORM\Column(enumType: ValidityStatus::class)]
+    #[ORM\Column(length: 22, enumType: ValidityStatus::class)]
     private ValidityStatus $status;
 
     #[ORM\Embedded(Source::class)]
@@ -47,13 +50,13 @@ final class Measurement
     #[ORM\JoinColumn(nullable: false)]
     private Pollutant $pollutant;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $samplingStart;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $samplingEnd;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
     private function __construct(

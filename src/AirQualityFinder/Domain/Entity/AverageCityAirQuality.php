@@ -15,6 +15,8 @@ use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
+#[ORM\Table(name: 'city_air_quality_averages')]
+#[ORM\UniqueConstraint(name: 'uniq_city_air_quality_averages_period', columns: ['city_id', 'granularity', 'measured_at'])]
 final class AverageCityAirQuality
 {
     #[ORM\Id]
@@ -34,18 +36,18 @@ final class AverageCityAirQuality
     private Source $source;
 
     #[ORM\Embedded(QualitativeCategory::class)]
-    private QualitativeCategory $qualitativeCategory;
+    private QualitativeCategory $category;
 
     #[ORM\Embedded(Concentration::class)]
     private Concentration $averageConcentration;
 
-    #[ORM\Column(enumType: TemporalGranularity::class)]
-    private TemporalGranularity $temporalGranularity;
+    #[ORM\Column(length: 10, enumType: TemporalGranularity::class)]
+    private TemporalGranularity $granularity;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $measuredAt;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
     private function __construct(
@@ -65,9 +67,9 @@ final class AverageCityAirQuality
         $this->city = $city;
         $this->dominantPollutant = $dominantPollutant;
         $this->source = $source;
-        $this->qualitativeCategory = $qualitativeCategory;
+        $this->category = $qualitativeCategory;
         $this->averageConcentration = $averageConcentration;
-        $this->temporalGranularity = $temporalGranularity;
+        $this->granularity = $temporalGranularity;
         $this->measuredAt = $measuredAt;
     }
 

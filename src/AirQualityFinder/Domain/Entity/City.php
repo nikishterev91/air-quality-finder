@@ -13,6 +13,8 @@ use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
+#[ORM\Table(name: 'cities')]
+#[ORM\UniqueConstraint(name: 'uniq_cities_name', columns: ['name'])]
 final class City
 {
     #[ORM\Id]
@@ -29,10 +31,10 @@ final class City
     #[ORM\OneToMany(targetEntity: SamplingPoint::class, mappedBy: 'city')]
     private Collection $samplingPoints;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
     /**

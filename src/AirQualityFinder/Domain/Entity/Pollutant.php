@@ -13,6 +13,9 @@ use Ramsey\Uuid\Uuid;
 use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
+#[ORM\Table(name: 'pollutants')]
+#[ORM\UniqueConstraint(name: 'uniq_pollutants_external_id', columns: ['external_id'])]
+#[ORM\UniqueConstraint(name: 'uniq_pollutants_abbreviation', columns: ['abbreviation'])]
 final class Pollutant
 {
     #[ORM\Id]
@@ -23,16 +26,16 @@ final class Pollutant
     #[ORM\Column(length: 255, unique: true)]
     private string $externalId;
 
-    #[ORM\Column]
+    #[ORM\Column(length: 255)]
     private string $scientificName;
 
-    #[ORM\Column(unique: true, enumType: PollutantAbbreviation::class)]
+    #[ORM\Column(length: 10, unique: true, enumType: PollutantAbbreviation::class)]
     private PollutantAbbreviation $abbreviation;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
-    #[ORM\Column(type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
     private ?\DateTimeImmutable $updatedAt = null;
 
     /**
