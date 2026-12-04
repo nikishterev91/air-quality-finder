@@ -5,8 +5,7 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
 
 use App\AirQualityFinder\Application\Contract\Adapter\ApiClientCatalogInterface;
-use App\AirQualityFinder\Application\DTO\Payload\SamplingPointCatalogItem;
-use App\AirQualityFinder\Application\DTO\Payload\SamplingPointCatalogItems;
+use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\MonitoringCatalogItems;
 use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
 use App\AirQualityFinder\Infrastructure\DataSource\Eea\Exception\EeaApiRequestClientException;
 use App\AirQualityFinder\Infrastructure\DataSource\Eea\Exception\EeaApiResponseClientException;
@@ -19,13 +18,22 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\ResponseInterface;
 
 /**
- * @phpstan-import-type CityResponsePayload from EeaResponseValidator
+ * @phpstan-import-type CityResponsePayload          from EeaResponseValidator
+ * @phpstan-import-type SamplingPointResponsePayload from EeaResponseValidator
+ * @phpstan-import-type PollutantResponsePayload     from EeaResponseValidator
+ *
+ * @phpstan-type CitySamplingPointData array{
+ *     localid: non-empty-string,
+ *     cityName: non-empty-string
+ * }
  */
 final readonly class EeaApiClient implements ApiClientCatalogInterface
 {
     private const string POST_HTTP_METHOD = 'POST';
+    private const string GET_HTTP_METHOD = 'GET';
     private const string HTTP_CITY_URL = 'https://eeadmz1-downloads-api-appservice.azurewebsites.net/City';
     private const string HTTP_CITY_SAMPLING_POINT_URL = 'https://eeadmz1-downloads-api-appservice.azurewebsites.net/City/GetCountryCitySpos';
+    private const string HTTP_POLLUTANT_URL = 'https://eeadmz1-downloads-api-appservice.azurewebsites.net/Pollutant';
 
     public function __construct(
         private HttpClientInterface $httpClient,
@@ -38,18 +46,28 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
      * @throws EeaApiRequestClientException
      * @throws EeaApiResponseClientException
      */
-    public function fetch(): SamplingPointCatalogItems
+    public function fetch(): MonitoringCatalogItems
     {
         $cityData = $this->fetchCities();
-        $pollutants = \array_column(PollutantAbbreviation::cases(), 'value');
+        $recognizedPollutants = \array_column(PollutantAbbreviation::cases(), 'value');
 
-        $items = [];
+        $samplingPointData = [];
 
         foreach ($cityData as $city) {
-            \array_push($items, ...$this->fetchSamplingPointsForCity($city['cityName'], $pollutants));
+            $cityName = $city['cityName'];
+
+            foreach ($this->fetchSamplingPointsForCity($cityName, $recognizedPollutants) as $samplingPoint) {
+                $samplingPointData[] = [
+                    ...$samplingPoint,
+                    'cityName' => $cityName,
+                ];
+            }
         }
 
-        return SamplingPointCatalogItems::create($items);
+        $pollutantData = $this->fetchPollutants();
+        $filteredPollutants = $this->filterSupportedPollutants($recognizedPollutants, $pollutantData);
+
+        return EeaMonitoringCatalogMapper::map($cityData, $samplingPointData, $filteredPollutants);
     }
 
     /**
@@ -63,15 +81,16 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
     {
         try {
             $response = $this->executeRequest(
+                self::POST_HTTP_METHOD,
                 self::HTTP_CITY_URL,
                 [
                     'json' => ['BG'],
                 ]
             );
 
-            $cityData = $this->parseResponse($response, self::HTTP_CITY_URL);
+            $cityData = $this->parseResponse($response, self::POST_HTTP_METHOD, self::HTTP_CITY_URL);
 
-            $this->validator->validateCityPayload($cityData);
+            $this->validator->validateCities($cityData);
         } catch (ValidationFailedException $exception) {
             throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid city catalog response. Validation failed: %s', \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
@@ -83,7 +102,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
      * @param non-empty-string                                $cityName
      * @param non-empty-list<value-of<PollutantAbbreviation>> $pollutants
      *
-     * @return list<SamplingPointCatalogItem>
+     * @return list<SamplingPointResponsePayload>
      *
      * @throws \JsonException
      * @throws EeaApiResponseClientException
@@ -92,6 +111,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
     {
         try {
             $response = $this->executeRequest(
+                self::POST_HTTP_METHOD,
                 self::HTTP_CITY_SAMPLING_POINT_URL,
                 [
                     'json' => [
@@ -103,53 +123,84 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
                 ]
             );
 
-            $samplingPointData = $this->parseResponse($response, self::HTTP_CITY_SAMPLING_POINT_URL);
+            $samplingPointData = $this->parseResponse($response, self::POST_HTTP_METHOD, self::HTTP_CITY_SAMPLING_POINT_URL);
 
             $this->validator->validateSamplingPointsForCity($samplingPointData);
         } catch (ValidationFailedException $exception) {
             throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid sampling point catalog response for city "%s". Validation failed: %s', $cityName, \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
 
-        $items = [];
+        return $samplingPointData;
+    }
 
-        foreach ($samplingPointData as $samplingPoint) {
-            $items[] = SamplingPointCatalogItem::create(
-                externalId: $samplingPoint['localid'],
-                cityName: $cityName,
-            );
+    /**
+     * @return list<PollutantResponsePayload>
+     *
+     * @throws \JsonException
+     * @throws EeaApiResponseClientException
+     */
+    private function fetchPollutants(): array
+    {
+        try {
+            $response = $this->executeRequest(self::GET_HTTP_METHOD, self::HTTP_POLLUTANT_URL);
+            $pollutantData = $this->parseResponse($response, self::GET_HTTP_METHOD, self::HTTP_POLLUTANT_URL);
+
+            $this->validator->validatePollutants($pollutantData);
+        } catch (ValidationFailedException $exception) {
+            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid pollutant catalog response. Validation failed: %s', \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
 
-        return $items;
+        return $pollutantData;
+    }
+
+    /**
+     * @param non-empty-list<value-of<PollutantAbbreviation>> $recognizedPollutants
+     * @param list<PollutantResponsePayload>                  $pollutantData
+     *
+     * @return list<PollutantResponsePayload>
+     */
+    private function filterSupportedPollutants(array $recognizedPollutants, array $pollutantData): array
+    {
+        $supported = \array_fill_keys($recognizedPollutants, true);
+
+        $filtered = \array_filter(
+            $pollutantData,
+            static fn (array $data): bool => isset($supported[$data['notation']])
+        );
+
+        return \array_values($filtered);
     }
 
     /**
      * @param non-empty-string     $url
+     * @param non-empty-string     $method
      * @param array<string, mixed> $options
      *
      * @throws EeaApiRequestClientException
      */
-    private function executeRequest(string $url, array $options = []): ResponseInterface
+    private function executeRequest(string $method, string $url, array $options = []): ResponseInterface
     {
         try {
-            return $this->httpClient->request(self::POST_HTTP_METHOD, $url, $options);
+            return $this->httpClient->request($method, $url, $options);
         } catch (TransportExceptionInterface $exception) {
-            throw EeaApiRequestClientException::create(\sprintf('Failed to execute request against the EEA API. Method: %s. URL: %s.', self::POST_HTTP_METHOD, $url), $exception);
+            throw EeaApiRequestClientException::create(\sprintf('Failed to execute request against the EEA API. Method: %s. URL: %s.', $method, $url), $exception);
         }
     }
 
     /**
      * @param non-empty-string $url
+     * @param non-empty-string $method
      *
      * @return array<array-key, mixed>
      *
      * @throws EeaApiRequestClientException
      */
-    private function parseResponse(ResponseInterface $response, string $url): array
+    private function parseResponse(ResponseInterface $response, string $method, string $url): array
     {
         try {
             return $response->toArray();
         } catch (TransportExceptionInterface|HttpExceptionInterface|DecodingExceptionInterface $exception) {
-            throw EeaApiRequestClientException::create(\sprintf('Failed to parse response from the EEA API. Method: %s. URL: %s.', self::POST_HTTP_METHOD, $url), $exception);
+            throw EeaApiRequestClientException::create(\sprintf('Failed to parse response from the EEA API. Method: %s. URL: %s.', $method, $url), $exception);
         }
     }
 }

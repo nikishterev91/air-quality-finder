@@ -71,6 +71,11 @@ final class Pollutant
         return $this->abbreviation;
     }
 
+    public function getExternalId(): string
+    {
+        return $this->externalId;
+    }
+
     public function setExternalId(string $externalId): void
     {
         $this->externalId = $externalId;

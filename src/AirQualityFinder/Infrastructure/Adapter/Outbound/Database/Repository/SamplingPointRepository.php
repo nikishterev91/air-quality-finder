@@ -28,7 +28,7 @@ final class SamplingPointRepository extends ServiceEntityRepository implements S
         $externalIds = $this->createQueryBuilder('sp')
             ->select('sp.externalId')
             ->getQuery()
-            ->getResult();
+            ->getSingleColumnResult();
 
         return $externalIds;
     }

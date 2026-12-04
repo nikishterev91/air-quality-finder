@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Application\DTO\Payload;
+namespace App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\SamplingPoint;
 
 final readonly class SamplingPointCatalogItem
 {

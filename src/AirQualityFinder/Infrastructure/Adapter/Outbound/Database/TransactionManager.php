@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database;
+
 use App\AirQualityFinder\Application\Contract\Adapter\TransactionManagerInterface;
 use App\AirQualityFinder\Domain\Entity\AverageCityAirQuality;
 use App\AirQualityFinder\Domain\Entity\ImportRun;
@@ -23,7 +25,7 @@ final readonly class TransactionManager implements TransactionManagerInterface
     {
         try {
             $this->entityManager->beginTransaction();
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw TransactionManagementException::create($exception->getMessage(), $exception);
         }
     }
@@ -35,7 +37,7 @@ final readonly class TransactionManager implements TransactionManagerInterface
     {
         try {
             $this->entityManager->commit();
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw TransactionManagementException::create($exception->getMessage(), $exception);
         }
     }
@@ -47,7 +49,7 @@ final readonly class TransactionManager implements TransactionManagerInterface
     {
         try {
             $this->entityManager->rollback();
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw TransactionManagementException::create($exception->getMessage(), $exception);
         }
     }
@@ -55,12 +57,11 @@ final readonly class TransactionManager implements TransactionManagerInterface
     /**
      * @throws TransactionManagementException
      */
-    #[Override]
     public function clear(): void
     {
         try {
             $this->entityManager->clear();
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw TransactionManagementException::create($exception->getMessage(), $exception);
         }
     }
@@ -68,12 +69,11 @@ final readonly class TransactionManager implements TransactionManagerInterface
     /**
      * @throws TransactionManagementException
      */
-    #[Override]
     public function detach(Measurement|AverageCityAirQuality|ImportRun $entity): void
     {
         try {
             $this->entityManager->detach($entity);
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw TransactionManagementException::create(\sprintf('Unable to detach "%s" entity with id: "%s"', \get_class($entity), $entity->getId()), $exception);
         }
     }

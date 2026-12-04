@@ -2,12 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Application\DTO\Payload;
+namespace App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\City;
 
-final readonly class SamplingPointCatalogItems
+final readonly class CityCatalogItems
 {
     /**
-     * @param list<SamplingPointCatalogItem> $items
+     * @param list<CityCatalogItem> $items
      */
     private function __construct(
         public array $items,
@@ -15,7 +15,7 @@ final readonly class SamplingPointCatalogItems
     }
 
     /**
-     * @param list<SamplingPointCatalogItem> $items
+     * @param list<CityCatalogItem> $items
      */
     public static function create(array $items): self
     {

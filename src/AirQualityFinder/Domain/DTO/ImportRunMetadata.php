@@ -16,7 +16,6 @@ final readonly class ImportRunMetadata
         public ?TemporalGranularity $granularity,
         public \DateTimeImmutable $requestedFrom,
         public \DateTimeImmutable $requestedTo,
-        public \DateTimeImmutable $startedAt,
     ) {
     }
 
@@ -25,9 +24,8 @@ final readonly class ImportRunMetadata
         ImportOperation $operation,
         \DateTimeImmutable $requestedFrom,
         \DateTimeImmutable $requestedTo,
-        \DateTimeImmutable $startedAt,
         ?TemporalGranularity $granularity = null,
     ): self {
-        return new self($type, $operation, $granularity, $requestedFrom, $requestedTo, $startedAt);
+        return new self($type, $operation, $granularity, $requestedFrom, $requestedTo);
     }
 }

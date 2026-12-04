@@ -12,11 +12,15 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 /**
  * @phpstan-type CityResponsePayload array{
- *      countryCode: 'BG',
- *      cityName: non-empty-string
+ *     countryCode: 'BG',
+ *     cityName: non-empty-string
  * }
- * @phpstan-type SamplingPointPayload array{
+ * @phpstan-type SamplingPointResponsePayload array{
  *     localid: non-empty-string
+ * }
+ * @phpstan-type PollutantResponsePayload array{
+ *     notation: non-empty-string,
+ *     code: int
  * }
  */
 final readonly class EeaResponseValidator
@@ -33,7 +37,7 @@ final readonly class EeaResponseValidator
      *
      * @throws ValidationFailedException
      */
-    public function validateCityPayload(array $payload): void
+    public function validateCities(array $payload): void
     {
         $constraints = new Assert\All(
             constraints: new Collection(
@@ -51,7 +55,7 @@ final readonly class EeaResponseValidator
                             message: 'The "countryCode" field in the EEA city response must have the value "BG".',
                         ),
                     ]),
-                    'countryName' => new Assert\Sequentially([
+                    'cityName' => new Assert\Sequentially([
                         new Assert\NotBlank(
                             message: 'The "countryName" field is missing or blank in the EEA city response.',
                         ),
@@ -71,7 +75,7 @@ final readonly class EeaResponseValidator
     /**
      * @param array<array-key, mixed> $payload
      *
-     * @phpstan-assert list<SamplingPointPayload> $payload
+     * @phpstan-assert list<SamplingPointResponsePayload> $payload
      *
      * @throws ValidationFailedException
      */
@@ -89,8 +93,48 @@ final readonly class EeaResponseValidator
                             message: 'The "localid" field in the EEA sampling point response must be a string.',
                         ),
                         new Assert\Length(
-                            exactly: 20,
-                            exactMessage: 'The "localid" field in the EEA sampling point response must contain exactly 20 characters.',
+                            min: 1,
+                            max: 50,
+                            minMessage: 'The "localid" field in the EEA sampling point response field must not be empty.',
+                            maxMessage: 'The "localid" field in the EEA sampling point response field must not exceed {{ limit }} characters.',
+                        ),
+                    ]),
+                ],
+                allowExtraFields: true,
+            ),
+        );
+
+        $this->validate($payload, $constraint);
+    }
+
+    /**
+     * @param array<array-key, mixed> $payload
+     *
+     * @phpstan-assert list<PollutantResponsePayload> $payload
+     *
+     * @throws ValidationFailedException
+     */
+    public function validatePollutants(array $payload): void
+    {
+        $constraint = new Assert\All(
+            constraints: new Collection(
+                fields: [
+                    'notation' => new Assert\Sequentially([
+                        new Assert\NotBlank(
+                            message: 'The "notation" field is missing or blank in the EEA pollutant response.',
+                        ),
+                        new Assert\Type(
+                            type: 'string',
+                            message: 'The "notation" field in the EEA pollutant response must be a string.',
+                        ),
+                    ]),
+                    'code' => new Assert\Sequentially([
+                        new Assert\NotBlank(
+                            message: 'The "code" field is missing or blank in the EEA pollutant response.',
+                        ),
+                        new Assert\Type(
+                            type: 'integer',
+                            message: 'The "code" field in the EEA pollutant response must be an integer.',
                         ),
                     ]),
                 ],

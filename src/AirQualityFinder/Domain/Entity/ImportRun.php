@@ -10,6 +10,7 @@ use App\AirQualityFinder\Domain\Enum\ImportStatus;
 use App\AirQualityFinder\Domain\Enum\ImportType;
 use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
 use App\AirQualityFinder\Domain\Exception\InvalidImportRunStateException;
+use Carbon\CarbonImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Ramsey\Uuid\Uuid;
@@ -64,13 +65,15 @@ final class ImportRun
         ?TemporalGranularity $granularity,
         \DateTimeImmutable $requestedFrom,
         \DateTimeImmutable $requestedTo,
-        \DateTimeImmutable $startedAt,
     ) {
-        if ($requestedFrom <= $requestedTo) {
+        if ($requestedFrom >= $requestedTo) {
             throw InvalidImportRunStateException::invalidPeriod($type, $operation, $requestedFrom, $requestedTo);
         }
 
         $this->id = Uuid::uuid7();
+        $this->startedAt = CarbonImmutable::now(
+            timezone: new \DateTimeZone('UTC')
+        );
 
         $this->granularity = $granularity;
         $this->status = ImportStatus::RUNNING;
@@ -78,7 +81,6 @@ final class ImportRun
         $this->operation = $operation;
         $this->requestedFrom = $requestedFrom;
         $this->requestedTo = $requestedTo;
-        $this->startedAt = $startedAt;
     }
 
     /**
@@ -92,7 +94,6 @@ final class ImportRun
             granularity: $metadata->granularity,
             requestedFrom: $metadata->requestedFrom,
             requestedTo: $metadata->requestedTo,
-            startedAt: $metadata->startedAt,
         );
     }
 
@@ -115,8 +116,6 @@ final class ImportRun
     }
 
     /**
-     * @param non-empty-string $errorMessage
-     *
      * @throws InvalidImportRunStateException
      */
     public function fail(string $errorMessage, \DateTimeImmutable $finishedAt): void

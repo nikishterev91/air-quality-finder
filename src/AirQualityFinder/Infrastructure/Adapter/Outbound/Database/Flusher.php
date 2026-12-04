@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database;
+
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Exception\FlushException;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Exception\PersistException;
@@ -17,12 +19,11 @@ final readonly class Flusher implements FlusherInterface
     /**
      * @throws PersistException
      */
-    #[Override]
     public function persist(object $entity): void
     {
         try {
             $this->entityManager->persist($entity);
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw PersistException::create(\sprintf('Could not persist entity: %s', \get_class($entity)), $exception);
         }
     }
@@ -30,12 +31,11 @@ final readonly class Flusher implements FlusherInterface
     /**
      * @throws FlushException
      */
-    #[Override]
     public function flush(): void
     {
         try {
             $this->entityManager->flush();
-        } catch (Exception $exception) {
+        } catch (\Exception $exception) {
             throw FlushException::create('Could not flush', $exception);
         }
     }
