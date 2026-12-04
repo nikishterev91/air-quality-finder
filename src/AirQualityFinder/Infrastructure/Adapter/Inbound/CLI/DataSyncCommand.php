@@ -44,6 +44,11 @@ final class DataSyncCommand extends Command
         $type = $input->getArgument('import-type');
 
         if (!\is_string($type)) {
+            $this->logger->warning(
+                'Invalid import type argument: expected a string.',
+                ['received_type' => \get_debug_type($type)],
+            );
+
             $io->error(\sprintf('The provided import type should be a string, got "%s"', \get_debug_type($type)));
 
             return Command::FAILURE;
@@ -52,6 +57,11 @@ final class DataSyncCommand extends Command
         $importType = ImportType::tryfrom($type);
 
         if (null === $importType) {
+            $this->logger->warning(
+                'Invalid import type argument.',
+                ['received_type' => $type],
+            );
+
             $io->error('Invalid import type');
 
             return Command::FAILURE;

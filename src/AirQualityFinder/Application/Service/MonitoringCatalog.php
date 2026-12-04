@@ -9,6 +9,7 @@ use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\TransactionManagerInterface;
 use App\AirQualityFinder\Application\Contract\Service\MonitoringCatalogInterface;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\MonitoringCatalogItems;
+use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\MonitoringCatalogException;
 use App\AirQualityFinder\Application\Service\Synchronization\CitySynchronizer;
@@ -33,6 +34,7 @@ final readonly class MonitoringCatalog implements MonitoringCatalogInterface
     }
 
     /**
+     * @throws ApiClientException
      * @throws ApplicationException
      */
     public function monitor(ImportType $importType): int

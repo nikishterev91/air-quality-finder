@@ -150,7 +150,7 @@ final readonly class EeaResponseValidator
      *
      * @throws ValidationFailedException
      */
-    private function validate(array $payload, Collection|Constraint $constraints): void
+    private function validate(array $payload, Constraint $constraints): void
     {
         $violations = $this->validator->validate($payload, $constraints);
         if (0 === $violations->count()) {
