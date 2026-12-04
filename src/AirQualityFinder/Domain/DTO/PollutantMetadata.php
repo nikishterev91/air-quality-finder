@@ -20,7 +20,7 @@ final readonly class PollutantMetadata
     /**
      * @param non-empty-string $externalId
      */
-    public function create(string $externalId, PollutantAbbreviation $abbreviation): self
+    public static function create(string $externalId, PollutantAbbreviation $abbreviation): self
     {
         return new self($externalId, $abbreviation);
     }
