@@ -14,9 +14,9 @@ use Doctrine\Persistence\ManagerRegistry;
  */
 final class SamplingPointRepository extends ServiceEntityRepository implements SamplingPointRepositoryInterface
 {
-    public function __construct(ManagerRegistry $registry, string $entityClass)
+    public function __construct(ManagerRegistry $registry)
     {
-        parent::__construct($registry, $entityClass);
+        parent::__construct($registry, SamplingPoint::class);
     }
 
     /**
