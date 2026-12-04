@@ -59,6 +59,11 @@ final class City
         return new self($name);
     }
 
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
     public function addSamplingPoint(SamplingPoint $samplingPoint): void
     {
         if ($this->samplingPoints->contains($samplingPoint)) {
