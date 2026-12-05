@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Api;
 
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;

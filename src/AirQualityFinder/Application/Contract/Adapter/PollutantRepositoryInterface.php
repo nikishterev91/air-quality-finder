@@ -12,4 +12,9 @@ interface PollutantRepositoryInterface
      * @return list<Pollutant>
      */
     public function findAll(): array;
+
+    /**
+     * @return list<non-empty-string>
+     */
+    public function findAllExternalIds(): array;
 }

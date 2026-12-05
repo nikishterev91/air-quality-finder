@@ -7,6 +7,8 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    app.eea_download_dir: '%kernel.project_dir%/%env(resolve:EEA_DOWNLOAD_DIR)%'
+    app.eea_extraction_dir: '%kernel.project_dir%/%env(resolve:EEA_EXTRACTION_DIR)%'
 
 services:
     # default configuration for services in *this* file
@@ -22,6 +24,14 @@ services:
             - '../src/DependencyInjection/'
             - '../src/Entity/'
             - '../src/Kernel.php'
+
+    App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\EeaFileDownloader:
+        arguments:
+            $targetDirectory: '%app.eea_download_dir%'
+
+    App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\EeaArchiveExtractor:
+        arguments:
+            $targetDirectory: '%app.eea_extraction_dir%'
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones

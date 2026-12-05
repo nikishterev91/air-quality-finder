@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Application\DTO\Result\Synchronization;
+namespace App\AirQualityFinder\Application\DTO\Result;
 
 use App\AirQualityFinder\Domain\Entity\City;
 

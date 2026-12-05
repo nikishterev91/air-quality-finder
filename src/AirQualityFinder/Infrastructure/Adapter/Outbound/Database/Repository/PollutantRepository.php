@@ -31,4 +31,18 @@ final class PollutantRepository extends ServiceEntityRepository implements Pollu
 
         return $pollutants;
     }
+
+    /**
+     * @return list<non-empty-string>
+     */
+    public function findAllExternalIds(): array
+    {
+        /** @var list<non-empty-string> $externalIds */
+        $externalIds = $this->createQueryBuilder('p')
+            ->select('p.externalId')
+            ->getQuery()
+            ->getSingleColumnResult();
+
+        return $externalIds;
+    }
 }

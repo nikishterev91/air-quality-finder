@@ -5,12 +5,21 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository;
 
 use App\AirQualityFinder\Application\Contract\Adapter\SamplingPointRepositoryInterface;
+use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
 use App\AirQualityFinder\Domain\Entity\SamplingPoint;
+use App\Infrastructure\Adapter\Outbound\Database\SamplingPointRepositoryMapper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Ramsey\Uuid\UuidInterface;
 
 /**
  * @extends ServiceEntityRepository<SamplingPoint>
+ *
+ * @phpstan-type SamplingPointReferenceData array{
+ *     city_name: non-empty-string,
+ *     external_id: non-empty-string,
+ *     sampling_point_id: UuidInterface
+ * }
  */
 final class SamplingPointRepository extends ServiceEntityRepository implements SamplingPointRepositoryInterface
 {
@@ -31,5 +40,21 @@ final class SamplingPointRepository extends ServiceEntityRepository implements S
             ->getSingleColumnResult();
 
         return $externalIds;
+    }
+
+    public function getReferenceData(): SamplingPointReferences
+    {
+        /** @var list<SamplingPointReferenceData> $references */
+        $references = $this->createQueryBuilder('sp')
+            ->select(
+                'c.name AS city_name',
+                'sp.externalId AS external_id',
+                'sp.id AS sampling_point_id',
+            )
+            ->innerJoin('sp.city', 'c')
+            ->getQuery()
+            ->getArrayResult();
+
+        return SamplingPointRepositoryMapper::mapReferenceData($references);
     }
 }
