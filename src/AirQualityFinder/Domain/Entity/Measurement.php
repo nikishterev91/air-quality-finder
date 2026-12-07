@@ -19,7 +19,7 @@ use Ramsey\Uuid\UuidInterface;
 #[ORM\Entity]
 #[ORM\Table(name: 'measurements')]
 #[ORM\Index(name: 'idx_measurements_pollutant', columns: ['pollutant_id'])]
-#[ORM\UniqueConstraint(name: 'uniq_measurements_sampling_point_pollutant_period', columns: ['sampling_point_id', 'pollutant_id', 'granularity', 'sampling_start', 'sampling_end'])]
+#[ORM\UniqueConstraint(name: 'uniq_measurements_sampling_point_pollutant_period', columns: ['sampling_point_id', 'pollutant_id', 'granularity', 'source_derivation', 'sampling_start', 'sampling_end'])]
 final class Measurement
 {
     #[ORM\Id]
@@ -108,5 +108,55 @@ final class Measurement
     public function getId(): UuidInterface
     {
         return $this->id;
+    }
+
+    public function getConcentration(): Concentration
+    {
+        return $this->concentration;
+    }
+
+    public function getGranularity(): TemporalGranularity
+    {
+        return $this->granularity;
+    }
+
+    public function getStatus(): ValidityStatus
+    {
+        return $this->status;
+    }
+
+    public function getSource(): Source
+    {
+        return $this->source;
+    }
+
+    public function getQualitativeCategory(): QualitativeCategory
+    {
+        return $this->category;
+    }
+
+    public function getPollutant(): Pollutant
+    {
+        return $this->pollutant;
+    }
+
+    public function getSamplingPoint(): SamplingPoint
+    {
+        return $this->samplingPoint;
+    }
+
+    public function getSamplingStart(): \DateTimeImmutable
+    {
+        return $this->samplingStart;
+    }
+
+    public function getSamplingEnd(): \DateTimeImmutable
+    {
+        return $this->samplingEnd;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 }

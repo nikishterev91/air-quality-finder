@@ -4,12 +4,9 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Contract\Adapter;
 
-use App\AirQualityFinder\Domain\Entity\City;
+use App\AirQualityFinder\Application\DTO\Result\ExistingCities;
 
 interface CityRepositoryInterface
 {
-    /**
-     * @return list<City>
-     */
-    public function findAll(): array;
+    public function fetchAll(): ExistingCities;
 }

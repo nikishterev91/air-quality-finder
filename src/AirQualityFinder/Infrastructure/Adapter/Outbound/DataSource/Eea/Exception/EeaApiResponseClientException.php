@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\DataSource\Eea\Exception;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception;
 
 use App\AirQualityFinder\Application\Exception\ApiClientException;
 

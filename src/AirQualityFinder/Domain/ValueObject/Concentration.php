@@ -52,8 +52,11 @@ final readonly class Concentration
         return $this->unit;
     }
 
-    public function getValue(): float
+    /**
+     * @return numeric-string
+     */
+    public function getValue(): string
     {
-        return (float) $this->value;
+        return $this->value;
     }
 }

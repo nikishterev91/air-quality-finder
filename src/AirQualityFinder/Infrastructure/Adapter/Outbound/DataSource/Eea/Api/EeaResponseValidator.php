@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Api;
 
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -93,7 +93,7 @@ final readonly class EeaResponseValidator
                             message: 'The "localid" field in the EEA sampling point response must be a string.',
                         ),
                         new Assert\Length(
-                            min: 1,
+                            min: 10,
                             max: 50,
                             minMessage: 'The "localid" field in the EEA sampling point response field must not be empty.',
                             maxMessage: 'The "localid" field in the EEA sampling point response field must not exceed {{ limit }} characters.',

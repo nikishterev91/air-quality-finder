@@ -7,7 +7,7 @@ namespace App\AirQualityFinder\Application\Service\Synchronization;
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\SamplingPointRepositoryInterface;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\SamplingPoint\SamplingPointCatalogItems;
-use App\AirQualityFinder\Application\DTO\Result\Synchronization\CitySynchronizationResult;
+use App\AirQualityFinder\Application\DTO\Result\CitySynchronizationResult;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\CatalogSynchronizationException;
 use App\AirQualityFinder\Domain\Entity\SamplingPoint;

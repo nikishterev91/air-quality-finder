@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Api;
 
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\City\CityCatalogItem;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\City\CityCatalogItems;

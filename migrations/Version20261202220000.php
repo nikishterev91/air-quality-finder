@@ -24,18 +24,15 @@ final class Version20261202220000 extends AbstractMigration
                 type VARCHAR(20) NOT NULL,
                 operation VARCHAR(30) NOT NULL,
                 records_processed INTEGER DEFAULT 0 NOT NULL,
-                requested_from TIMESTAMP(0) WITH TIME ZONE NOT NULL,
-                requested_to TIMESTAMP(0) WITH TIME ZONE NOT NULL,
+                requested_from TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL,
+                requested_to TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL,
                 started_at TIMESTAMP(0) WITH TIME ZONE NOT NULL,
                 finished_at TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL,
                 error_message TEXT DEFAULT NULL,
                 PRIMARY KEY(id),
 
                 CONSTRAINT CHK_IMPORT_RUNS_RECORDS_PROCESSED
-                    CHECK (records_processed >= 0),
-
-                CONSTRAINT CHK_IMPORT_RUNS_REQUESTED_PERIOD
-                    CHECK (requested_from < requested_to)
+                    CHECK (records_processed >= 0)
             )
         ');
 
@@ -101,7 +98,7 @@ final class Version20261202220000 extends AbstractMigration
                 status VARCHAR(22) NOT NULL,
                 source_origin VARCHAR(255) NOT NULL,
                 source_derivation VARCHAR(10) NOT NULL,
-                category_name VARCHAR(13) NOT NULL,
+                category_name VARCHAR(14) NOT NULL,
                 category_sub_index SMALLINT NOT NULL,
                 sampling_point_id UUID NOT NULL,
                 pollutant_id UUID NOT NULL,
@@ -126,6 +123,7 @@ final class Version20261202220000 extends AbstractMigration
                         sampling_point_id,
                         pollutant_id,
                         granularity,
+                        source_derivation,
                         sampling_start,
                         sampling_end
                 )
@@ -141,7 +139,7 @@ final class Version20261202220000 extends AbstractMigration
                 dominant_pollutant_id UUID NOT NULL,
                 source_origin VARCHAR(255) NOT NULL,
                 source_derivation VARCHAR(10) NOT NULL,
-                category_name VARCHAR(13) NOT NULL,
+                category_name VARCHAR(14) NOT NULL,
                 category_sub_index SMALLINT NOT NULL,
                 average_concentration_unit VARCHAR(16) NOT NULL,
                 average_concentration_value NUMERIC(22, 18) NOT NULL,

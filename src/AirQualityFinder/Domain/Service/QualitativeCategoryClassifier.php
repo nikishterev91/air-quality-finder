@@ -92,7 +92,7 @@ final readonly class QualitativeCategoryClassifier
         PollutantAbbreviation $abbreviation,
         Concentration $concentration,
     ): QualitativeCategory {
-        $value = $concentration->getValue();
+        $value = (float) $concentration->getValue();
         $unit = $concentration->getUnit();
 
         if (self::RECOGNIZED_UNIT !== $unit) {

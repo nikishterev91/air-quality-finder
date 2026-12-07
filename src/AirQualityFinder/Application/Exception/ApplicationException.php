@@ -6,12 +6,12 @@ namespace App\AirQualityFinder\Application\Exception;
 
 class ApplicationException extends \Exception
 {
-    final protected function __construct(string $message, ?\Exception $previous = null)
+    final protected function __construct(string $message, ?\Throwable $previous = null)
     {
         parent::__construct(message: $message, previous: $previous);
     }
 
-    public static function create(string $message, ?\Exception $previous = null): static
+    public static function create(string $message, ?\Throwable $previous = null): static
     {
         return new static($message, $previous);
     }

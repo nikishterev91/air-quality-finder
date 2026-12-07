@@ -2,13 +2,13 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Api;
 
 use App\AirQualityFinder\Application\Contract\Adapter\ApiClientCatalogInterface;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\MonitoringCatalogItems;
 use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
-use App\AirQualityFinder\Infrastructure\DataSource\Eea\Exception\EeaApiRequestClientException;
-use App\AirQualityFinder\Infrastructure\DataSource\Eea\Exception\EeaApiResponseClientException;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception\EeaApiRequestClientException;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception\EeaApiResponseClientException;
 use App\AirQualityFinder\Infrastructure\Utilities\ViolationListFormater;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
@@ -26,9 +26,18 @@ use Symfony\Contracts\HttpClient\ResponseInterface;
  *     localid: non-empty-string,
  *     cityName: non-empty-string
  * }
+ *
+ * Reference links:
+ *      Swagger: https://eeadmz1-downloads-api-appservice.azurewebsites.net/swagger/index.html?utm_source=chatgpt.com
+ *      Api Documentation: https://eeadmz1-downloads-webapp.azurewebsites.net/content/documentation/How_To_Downloads.pdf?utm_source=chatgpt.com#page=12
+ *      Air Quality Download Service: https://eeadmz1-downloads-webapp.azurewebsites.net/?utm_source=chatgpt.com
+ *      EUR-Lex (Pollutants and measurement units): https://eur-lex.europa.eu/legal-content/EN/TXT/?toc=OJ:L:2011:335:FULL&uri=uriserv:OJ.L_.2011.335.01.0086.01.ENG&utm_source=chatgpt.com
+ *      Updated Air Quality Index (2025): https://events.ecmwf.int/event/418/contributions/5131/attachments/2964/5053/AS2025_Marnane.pdf?utm_source=chatgpt.com
+ *      Methodology for city ranking: https://www.eea.europa.eu/en/topics/in-depth/air-pollution/european-city-air-quality-viewer
  */
 final readonly class EeaApiClient implements ApiClientCatalogInterface
 {
+    private const string COUNTRY_CODE = 'BG';
     private const string POST_HTTP_METHOD = 'POST';
     private const string GET_HTTP_METHOD = 'GET';
     private const string HTTP_CITY_URL = 'https://eeadmz1-downloads-api-appservice.azurewebsites.net/City';
@@ -84,7 +93,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
                 self::POST_HTTP_METHOD,
                 self::HTTP_CITY_URL,
                 [
-                    'json' => ['BG'],
+                    'json' => [self::COUNTRY_CODE],
                 ]
             );
 
@@ -115,7 +124,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
                 self::HTTP_CITY_SAMPLING_POINT_URL,
                 [
                     'json' => [
-                        'countries' => ['BG'],
+                        'countries' => [self::COUNTRY_CODE],
                         'cities' => [$cityName],
                         'pollutants' => $pollutants,
                         'compress' => true,
@@ -130,7 +139,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
             throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid sampling point catalog response for city "%s". Validation failed: %s', $cityName, \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
 
-        return $samplingPointData;
+        return $this->mapSamplingPointsToCountry($samplingPointData);
     }
 
     /**
@@ -169,6 +178,22 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
         );
 
         return \array_values($filtered);
+    }
+
+    /**
+     * @param list<SamplingPointResponsePayload> $samplingPointData
+     *
+     * @return list<SamplingPointResponsePayload>
+     */
+    private function mapSamplingPointsToCountry(array $samplingPointData): array
+    {
+        return \array_map(
+            static fn (array $data): array => [
+                ...$data,
+                'localid' => self::COUNTRY_CODE.'/'.$data['localid'],
+            ],
+            $samplingPointData
+        );
     }
 
     /**

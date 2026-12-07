@@ -13,11 +13,6 @@ parameters:
     tmpDir: var/tmp/phpstan
     resultCachePath: var/tmp/phpstan/resultCache.php
 
-    ignoreErrors:
-         -
-              identifier: property.onlyWritten
-              paths:
-                  - src/AirQualityFinder/Domain/ValueObject/*
 includes:
     - vendor/phpstan/phpstan-doctrine/extension.neon
     - vendor/phpstan/phpstan-symfony/extension.neon
