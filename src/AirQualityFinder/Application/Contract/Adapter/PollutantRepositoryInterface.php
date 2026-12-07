@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Contract\Adapter;
 
-use App\AirQualityFinder\Domain\Entity\Pollutant;
+use App\AirQualityFinder\Application\DTO\Result\ExistingPollutants;
 
 interface PollutantRepositoryInterface
 {
-    /**
-     * @return list<Pollutant>
-     */
-    public function findAll(): array;
+    public function fetchAll(): ExistingPollutants;
 
     /**
      * @return list<non-empty-string>

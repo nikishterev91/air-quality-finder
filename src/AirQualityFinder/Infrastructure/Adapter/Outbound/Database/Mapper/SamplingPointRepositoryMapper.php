@@ -2,10 +2,12 @@
 
 declare(strict_types=1);
 
-namespace App\Infrastructure\Adapter\Outbound\Database;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper;
 
+use App\AirQualityFinder\Application\DTO\Result\ExistingSamplingPoints;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReference;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
+use App\AirQualityFinder\Domain\Entity\SamplingPoint;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository\SamplingPointRepository;
 
 /**
@@ -13,6 +15,14 @@ use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository\Sam
  */
 final readonly class SamplingPointRepositoryMapper
 {
+    /**
+     * @param list<SamplingPoint> $samplingPoints
+     */
+    public static function mapSamplingPoints(array $samplingPoints): ExistingSamplingPoints
+    {
+        return ExistingSamplingPoints::create($samplingPoints);
+    }
+
     /**
      * @param list<SamplingPointReferenceData> $referenceData
      */

@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository;
 
 use App\AirQualityFinder\Application\Contract\Adapter\SamplingPointRepositoryInterface;
+use App\AirQualityFinder\Application\DTO\Result\ExistingSamplingPoints;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
 use App\AirQualityFinder\Domain\Entity\SamplingPoint;
-use App\Infrastructure\Adapter\Outbound\Database\SamplingPointRepositoryMapper;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper\SamplingPointRepositoryMapper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 use Ramsey\Uuid\UuidInterface;
@@ -56,5 +57,17 @@ final class SamplingPointRepository extends ServiceEntityRepository implements S
             ->getArrayResult();
 
         return SamplingPointRepositoryMapper::mapReferenceData($references);
+    }
+
+    public function findByReference(SamplingPointReferences $reference): ExistingSamplingPoints
+    {
+        /** @var list<SamplingPoint> $samplingPoints */
+        $samplingPoints = $this->createQueryBuilder('sp')
+            ->where('sp.id IN (:ids)')
+            ->setParameter('ids', $reference->getIds())
+            ->getQuery()
+            ->getResult();
+
+        return SamplingPointRepositoryMapper::mapSamplingPoints($samplingPoints);
     }
 }

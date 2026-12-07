@@ -66,6 +66,11 @@ final class Pollutant
         );
     }
 
+    public function getId(): UuidInterface
+    {
+        return $this->id;
+    }
+
     public function getAbbreviation(): PollutantAbbreviation
     {
         return $this->abbreviation;

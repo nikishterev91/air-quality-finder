@@ -24,13 +24,8 @@ final readonly class PollutantSynchronizer
      */
     public function synchronize(PollutantCatalogItems $catalog): int
     {
-        $existingPollutants = $this->pollutantRepository->findAll();
-
-        $pollutantsByAbbreviation = [];
-
-        foreach ($existingPollutants as $pollutant) {
-            $pollutantsByAbbreviation[$pollutant->getAbbreviation()->value] = $pollutant;
-        }
+        $existingPollutants = $this->pollutantRepository->fetchAll();
+        $pollutantsByAbbreviation = $existingPollutants->byAbbreviation;
 
         $recordsProcessed = 0;
 

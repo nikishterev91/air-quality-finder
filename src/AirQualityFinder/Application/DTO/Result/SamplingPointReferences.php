@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\DTO\Result;
 
+use Ramsey\Uuid\UuidInterface;
+
 final readonly class SamplingPointReferences
 {
     /**
@@ -43,6 +45,17 @@ final readonly class SamplingPointReferences
     {
         return \array_map(
             static fn (SamplingPointReference $reference): string => $reference->externalId,
+            $this->references
+        );
+    }
+
+    /**
+     * @return list<UuidInterface>
+     */
+    public function getIds(): array
+    {
+        return \array_map(
+            static fn (SamplingPointReference $reference): UuidInterface => $reference->samplingPointId,
             $this->references
         );
     }

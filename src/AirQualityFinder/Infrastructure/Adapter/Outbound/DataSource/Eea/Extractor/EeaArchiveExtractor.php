@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Extractor;
 
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception\EeaArchiveExtractionException;
 
@@ -111,7 +111,7 @@ final readonly class EeaArchiveExtractor
                 @\unlink($extractedFile);
             }
 
-            throw $exception;
+            throw EeaArchiveExtractionException::create('Unable to extract ZIP archive.', $exception);
         } finally {
             $zip->close();
         }

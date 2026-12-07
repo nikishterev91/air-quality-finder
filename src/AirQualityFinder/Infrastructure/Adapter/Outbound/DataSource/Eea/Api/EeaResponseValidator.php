@@ -93,7 +93,7 @@ final readonly class EeaResponseValidator
                             message: 'The "localid" field in the EEA sampling point response must be a string.',
                         ),
                         new Assert\Length(
-                            min: 1,
+                            min: 10,
                             max: 50,
                             minMessage: 'The "localid" field in the EEA sampling point response field must not be empty.',
                             maxMessage: 'The "localid" field in the EEA sampling point response field must not exceed {{ limit }} characters.',

@@ -24,12 +24,8 @@ final readonly class CitySynchronizer
      */
     public function synchronize(CityCatalogItems $catalog): CitySynchronizationResult
     {
-        $existingCities = $this->cityRepository->findAll();
-        $citiesByName = [];
-
-        foreach ($existingCities as $city) {
-            $citiesByName[$city->getName()] = $city;
-        }
+        $existingCities = $this->cityRepository->fetchAll();
+        $citiesByName = $existingCities->byName;
 
         $createdCount = 0;
         foreach ($catalog->items as $item) {

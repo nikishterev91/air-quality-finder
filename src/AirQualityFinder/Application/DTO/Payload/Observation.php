@@ -2,12 +2,9 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Application\Contract\DTO\Payload\Import;
+namespace App\AirQualityFinder\Application\DTO\Payload;
 
-use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
-use App\AirQualityFinder\Domain\Enum\ValidityStatus;
-
-final readonly class ObservationData
+final readonly class Observation
 {
     /**
      * @param non-empty-string $origin
@@ -22,10 +19,8 @@ final readonly class ObservationData
         public string $concentrationValue,
         public string $samplingPointExternalId,
         public string $pollutantExternalId,
-        public TemporalGranularity $granularity,
-        public ValidityStatus $validityStatus,
-        public \DateTimeImmutable $samplingStart,
-        public \DateTimeImmutable $samplingEnd,
+        public string $samplingStart,
+        public string $samplingEnd,
     ) {
     }
 
@@ -42,10 +37,8 @@ final readonly class ObservationData
         string $concentrationValue,
         string $samplingPointExternalId,
         string $pollutantExternalId,
-        TemporalGranularity $granularity,
-        ValidityStatus $validityStatus,
-        \DateTimeImmutable $samplingStart,
-        \DateTimeImmutable $samplingEnd,
+        string $samplingStart,
+        string $samplingEnd,
     ): self {
         return new self(
             $origin,
@@ -53,8 +46,6 @@ final readonly class ObservationData
             $concentrationValue,
             $samplingPointExternalId,
             $pollutantExternalId,
-            $granularity,
-            $validityStatus,
             $samplingStart,
             $samplingEnd
         );

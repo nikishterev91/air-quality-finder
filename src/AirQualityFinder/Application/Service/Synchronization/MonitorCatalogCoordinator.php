@@ -2,26 +2,24 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Application\Service;
+namespace App\AirQualityFinder\Application\Service\Synchronization;
 
 use App\AirQualityFinder\Application\Contract\Adapter\ApiClientCatalogInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\TransactionManagerInterface;
-use App\AirQualityFinder\Application\Contract\Service\MonitoringCatalogInterface;
+use App\AirQualityFinder\Application\Contract\Service\MonitorCatalogCoordinatorInterface;
+use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\MonitoringCatalogItems;
 use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\MonitoringCatalogException;
-use App\AirQualityFinder\Application\Service\Synchronization\CitySynchronizer;
-use App\AirQualityFinder\Application\Service\Synchronization\PollutantSynchronizer;
-use App\AirQualityFinder\Application\Service\Synchronization\SamplingPointSynchronizer;
 use App\AirQualityFinder\Application\Utilities\Date;
 use App\AirQualityFinder\Domain\DTO\ImportRunMetadata;
 use App\AirQualityFinder\Domain\Entity\ImportRun;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Enum\ImportType;
 
-final readonly class MonitoringCatalog implements MonitoringCatalogInterface
+final readonly class MonitorCatalogCoordinator implements MonitorCatalogCoordinatorInterface
 {
     public function __construct(
         private ApiClientCatalogInterface $apiClientCatalog,
@@ -37,9 +35,9 @@ final readonly class MonitoringCatalog implements MonitoringCatalogInterface
      * @throws ApiClientException
      * @throws ApplicationException
      */
-    public function monitor(ImportType $importType): int
+    public function coordinate(ExecutionContext $context): int
     {
-        $importRun = $this->startImportRun($importType);
+        $importRun = $this->startImportRun($context->type, $context->operation);
 
         try {
             $catalog = $this->apiClientCatalog->fetch();
@@ -49,7 +47,7 @@ final readonly class MonitoringCatalog implements MonitoringCatalogInterface
 
             $this->flusher->flush();
 
-            throw MonitoringCatalogException::create(\sprintf('Monitoring catalog synchronization failed for import type "%s".', $importType->value), $exception);
+            throw MonitoringCatalogException::create(\sprintf('Monitoring catalog synchronization failed for import type: "%s", import operationL "%s".', $context->type->value, $context->operation->value), $exception);
         }
 
         $importRun->complete($createdCount, Date::now());
@@ -62,7 +60,7 @@ final readonly class MonitoringCatalog implements MonitoringCatalogInterface
     /**
      * @throws ApplicationException
      */
-    private function startImportRun(ImportType $importType): ImportRun
+    private function startImportRun(ImportType $importType, ImportOperation $operation): ImportRun
     {
         $requestedTo = Date::now();
 
@@ -70,7 +68,7 @@ final readonly class MonitoringCatalog implements MonitoringCatalogInterface
 
         $metadata = ImportRunMetadata::create(
             type: $importType,
-            operation: ImportOperation::REFERENCE_SYNC,
+            operation: $operation,
             requestedFrom: $requestedFrom,
             requestedTo: $requestedTo,
         );

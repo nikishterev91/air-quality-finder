@@ -41,11 +41,11 @@ final class ImportRun
     #[ORM\Column(options: ['default' => 0])]
     private int $recordsProcessed = 0;
 
-    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
-    private \DateTimeImmutable $requestedFrom;
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $requestedFrom = null;
 
-    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
-    private \DateTimeImmutable $requestedTo;
+    #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $requestedTo = null;
 
     #[ORM\Column(type: Types::DATETIMETZ_IMMUTABLE)]
     private \DateTimeImmutable $startedAt;
@@ -63,13 +63,9 @@ final class ImportRun
         ImportType $type,
         ImportOperation $operation,
         ?TemporalGranularity $granularity,
-        \DateTimeImmutable $requestedFrom,
-        \DateTimeImmutable $requestedTo,
+        ?\DateTimeImmutable $requestedFrom,
+        ?\DateTimeImmutable $requestedTo,
     ) {
-        if ($requestedFrom >= $requestedTo) {
-            throw InvalidImportRunStateException::invalidPeriod($type, $operation, $requestedFrom, $requestedTo);
-        }
-
         $this->id = Uuid::uuid7();
         $this->startedAt = CarbonImmutable::now(
             timezone: new \DateTimeZone('UTC')

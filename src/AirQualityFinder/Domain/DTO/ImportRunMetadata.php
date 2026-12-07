@@ -14,16 +14,16 @@ final readonly class ImportRunMetadata
         public ImportType $type,
         public ImportOperation $operation,
         public ?TemporalGranularity $granularity,
-        public \DateTimeImmutable $requestedFrom,
-        public \DateTimeImmutable $requestedTo,
+        public ?\DateTimeImmutable $requestedFrom,
+        public ?\DateTimeImmutable $requestedTo,
     ) {
     }
 
     public static function create(
         ImportType $type,
         ImportOperation $operation,
-        \DateTimeImmutable $requestedFrom,
-        \DateTimeImmutable $requestedTo,
+        ?\DateTimeImmutable $requestedFrom = null,
+        ?\DateTimeImmutable $requestedTo = null,
         ?TemporalGranularity $granularity = null,
     ): self {
         return new self($type, $operation, $granularity, $requestedFrom, $requestedTo);

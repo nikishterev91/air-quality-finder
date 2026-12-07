@@ -12,10 +12,12 @@ final readonly class ObservationRetrievalCriteria
     /**
      * @param list<non-empty-string> $cityNames
      * @param list<non-empty-string> $samplingPointIdentifiers
+     * @param list<non-empty-string> $pollutantIdentifiers
      */
     private function __construct(
         public array $cityNames,
         public array $samplingPointIdentifiers,
+        public array $pollutantIdentifiers,
         public TemporalGranularity $granularity,
         public ValidityStatus $status,
         public \DateTimeImmutable $requestedFrom,
@@ -26,10 +28,12 @@ final readonly class ObservationRetrievalCriteria
     /**
      * @param list<non-empty-string> $cityNames
      * @param list<non-empty-string> $samplingPointIdentifiers
+     * @param list<non-empty-string> $pollutantIdentifiers
      */
     public static function create(
         array $cityNames,
         array $samplingPointIdentifiers,
+        array $pollutantIdentifiers,
         TemporalGranularity $granularity,
         ValidityStatus $status,
         \DateTimeImmutable $requestedFrom,
@@ -38,6 +42,7 @@ final readonly class ObservationRetrievalCriteria
         return new self(
             $cityNames,
             $samplingPointIdentifiers,
+            $pollutantIdentifiers,
             $granularity,
             $status,
             $requestedFrom,

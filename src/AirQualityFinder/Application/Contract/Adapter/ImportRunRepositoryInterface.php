@@ -13,5 +13,5 @@ interface ImportRunRepositoryInterface
     /**
      * @throws DatabaseAccessRepositoryException
      */
-    public function findLatestRequestedTo(ImportOperation $operation, ImportStatus $status): ?\DateTimeImmutable;
+    public function findLatestByCriteria(ImportOperation $operation, ImportStatus $status): ?\DateTimeImmutable;
 }

@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Infrastructure\Adapter\Inbound\CLI;
 
-use App\AirQualityFinder\Application\Contract\Service\ObservationImporterInterface;
-use App\AirQualityFinder\Application\DTO\Input\ObservationImportRequest;
+use App\AirQualityFinder\Application\Contract\Service\ApplicationCoordinatorInterface;
+use App\AirQualityFinder\Application\Contract\Service\CoordinatorInterface;
+use App\AirQualityFinder\Application\Contract\Service\MonitorCatalogCoordinatorInterface;
+use App\AirQualityFinder\Application\Contract\Service\ObservationImportCoordinatorInterface;
+use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
+use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Enum\ImportType;
 use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
 use App\AirQualityFinder\Infrastructure\Utilities\DateConverter;
@@ -20,20 +24,27 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 /**
  * @phpstan-type ContextData array{
  *    import_type: value-of<ImportType>,
- *    granularity: value-of<TemporalGranularity>,
- *    requested_from: \DateTimeImmutable|null,
- *    requested_to: \DateTimeImmutable|null,
+ *    import_operation: value-of<ImportOperation>,
+ *    granularity: value-of<TemporalGranularity>|null,
+ *    requested_from: string|null,
+ *    requested_to: string|null,
  * }
  */
 #[AsCommand(
-    name: 'app:air-quality:observations-import',
+    name: 'app:air-quality:execute-context',
     description: 'Import air quality observations.',
     hidden: false,
 )]
-final class ObservationImportCommand extends Command
+final class ExecutionContextCommand extends Command
 {
+    private ?string $requestedStart = null;
+
+    private ?string $requestedEnd = null;
+
     public function __construct(
-        private readonly ObservationImporterInterface $observationImporter,
+        private readonly ApplicationCoordinatorInterface $applicationCoordinator,
+        private readonly MonitorCatalogCoordinatorInterface $monitorCatalogCoordinator,
+        private readonly ObservationImportCoordinatorInterface $observationImportCoordinator,
         private readonly LoggerInterface $logger,
     ) {
         parent::__construct();
@@ -46,6 +57,11 @@ final class ObservationImportCommand extends Command
                 'import-type',
                 InputArgument::REQUIRED,
                 'The import type to execute.',
+            )
+            ->addArgument(
+                'import-operation',
+                InputArgument::REQUIRED,
+                'The import operation to execute.',
             )
             ->addArgument(
                 'granularity',
@@ -78,8 +94,10 @@ final class ObservationImportCommand extends Command
 
         $this->logger->info('Starting observation import.', $context);
 
+        $coordinator = $this->determineCoordinator($request->operation);
+
         try {
-            $recordsProcessed = $this->observationImporter->import($request);
+            $recordsProcessed = $this->applicationCoordinator->coordinate($request, $coordinator);
         } catch (\Throwable $exception) {
             $this->logger->error(
                 'Observation import failed.',
@@ -107,12 +125,13 @@ final class ObservationImportCommand extends Command
         return Command::SUCCESS;
     }
 
-    private function buildRequest(InputInterface $input, SymfonyStyle $io): ?ObservationImportRequest
+    private function buildRequest(InputInterface $input, SymfonyStyle $io): ?ExecutionContext
     {
-        [$type, $granularity, $from, $to] = $this->getInputArguments($input);
+        [$type, $operation, $granularity, $from, $to] = $this->getInputArguments($input);
 
         if (
             !\is_string($type)
+            || !\is_string($operation)
             || !\is_string($granularity)
             || (null !== $from && !\is_string($from))
             || (null !== $to && !\is_string($to))
@@ -127,9 +146,16 @@ final class ObservationImportCommand extends Command
         if (null === TemporalGranularity::tryFrom($granularity)) {
             return $this->reportValidationError($io, \sprintf('Invalid temporal granularity "%s".', $granularity));
         }
+        if (null === ImportOperation::tryFrom($operation)) {
+            return $this->reportValidationError($io, \sprintf('Invalid observation import operation "%s".', $type));
+        }
 
-        return ObservationImportRequest::create(
+        $this->requestedStart = $from;
+        $this->requestedEnd = $to;
+
+        return ExecutionContext::create(
             type: ImportType::from($type),
+            operation: ImportOperation::from($operation),
             granularity: TemporalGranularity::from($granularity),
             requestedFrom: null !== $from ? DateConverter::fromString($from, 'UTC') : null,
             requestedTo: null !== $to ? DateConverter::fromString($to, 'UTC') : null,
@@ -137,12 +163,13 @@ final class ObservationImportCommand extends Command
     }
 
     /**
-     * @return array{mixed, mixed, mixed, mixed}
+     * @return array{mixed, mixed, mixed, mixed, mixed}
      */
     private function getInputArguments(InputInterface $input): array
     {
         return [
             $input->getArgument('import-type'),
+            $input->getArgument('import-operation'),
             $input->getArgument('granularity'),
             $input->getArgument('from'),
             $input->getArgument('to'),
@@ -161,13 +188,23 @@ final class ObservationImportCommand extends Command
     /**
      * @return ContextData
      */
-    private function buildContext(ObservationImportRequest $request): array
+    private function buildContext(ExecutionContext $request): array
     {
         return [
             'import_type' => $request->type->value,
+            'import_operation' => $request->operation->value,
             'granularity' => $request->granularity->value,
-            'requested_from' => $request->requestedFrom,
-            'requested_to' => $request->requestedTo,
+            'requested_from' => $this->requestedStart,
+            'requested_to' => $this->requestedEnd,
         ];
+    }
+
+    private function determineCoordinator(ImportOperation $operation): CoordinatorInterface
+    {
+        if (ImportOperation::REFERENCE_SYNC === $operation) {
+            return $this->monitorCatalogCoordinator;
+        }
+
+        return $this->observationImportCoordinator;
     }
 }

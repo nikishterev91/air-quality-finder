@@ -34,4 +34,14 @@ final readonly class Source
     {
         return new self($origin, $derivation);
     }
+
+    public function getOrigin(): string
+    {
+        return $this->origin;
+    }
+
+    public function getDerivation(): Derivation
+    {
+        return $this->derivation;
+    }
 }

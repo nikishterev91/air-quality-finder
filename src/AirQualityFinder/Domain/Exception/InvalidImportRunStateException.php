@@ -10,21 +10,6 @@ use App\AirQualityFinder\Domain\Enum\ImportType;
 
 final class InvalidImportRunStateException extends \DomainException
 {
-    public static function invalidPeriod(
-        ImportType $type,
-        ImportOperation $operation,
-        \DateTimeImmutable $requestedFrom,
-        \DateTimeImmutable $requestedTo,
-    ): self {
-        return new self(\sprintf(
-            'Cannot start import run of type "%s" for operation "%s": requested from "%s" must be before requested to "%s".',
-            $type->value,
-            $operation->value,
-            $requestedFrom->format(\DateTimeInterface::ATOM),
-            $requestedTo->format(\DateTimeInterface::ATOM),
-        ));
-    }
-
     /**
      * @param non-empty-string $action
      */

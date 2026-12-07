@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository;
 
 use App\AirQualityFinder\Application\Contract\Adapter\CityRepositoryInterface;
+use App\AirQualityFinder\Application\DTO\Result\ExistingCities;
 use App\AirQualityFinder\Domain\Entity\City;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -19,16 +20,13 @@ final class CityRepository extends ServiceEntityRepository implements CityReposi
         parent::__construct($registry, City::class);
     }
 
-    /**
-     * @return list<City>
-     */
-    public function findAll(): array
+    public function fetchAll(): ExistingCities
     {
         /** @var list<City> $cities */
         $cities = $this->createQueryBuilder('c')
             ->getQuery()
             ->getResult();
 
-        return $cities;
+        return ExistingCities::create($cities);
     }
 }

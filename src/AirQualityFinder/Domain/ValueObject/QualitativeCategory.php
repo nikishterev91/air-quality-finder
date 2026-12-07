@@ -12,7 +12,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Embeddable]
 final readonly class QualitativeCategory
 {
-    #[ORM\Column(length: 13, enumType: QualitativeName::class)]
+    #[ORM\Column(length: 14, enumType: QualitativeName::class)]
     private QualitativeName $name;
 
     #[ORM\Column(type: Types::SMALLINT, enumType: QualitativeSubIndex::class)]
@@ -29,5 +29,15 @@ final readonly class QualitativeCategory
     public static function create(QualitativeName $name, QualitativeSubIndex $subIndex): self
     {
         return new self($name, $subIndex);
+    }
+
+    public function getName(): QualitativeName
+    {
+        return $this->name;
+    }
+
+    public function getSubIndex(): QualitativeSubIndex
+    {
+        return $this->subIndex;
     }
 }

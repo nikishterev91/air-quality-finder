@@ -56,4 +56,14 @@ final class SamplingPoint
     {
         $this->city = $city;
     }
+
+    public function getId(): UuidInterface
+    {
+        return $this->id;
+    }
+
+    public function getExternalId(): string
+    {
+        return $this->externalId;
+    }
 }

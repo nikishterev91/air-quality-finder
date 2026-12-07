@@ -2,9 +2,10 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea;
+namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Downloader;
 
 use App\AirQualityFinder\Application\Utilities\Date;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\EeaDataSource;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception\EeaDownloadException;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;

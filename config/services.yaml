@@ -25,11 +25,11 @@ services:
             - '../src/Entity/'
             - '../src/Kernel.php'
 
-    App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\EeaFileDownloader:
+    App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Downloader\EeaFileDownloader:
         arguments:
             $targetDirectory: '%app.eea_download_dir%'
 
-    App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\EeaArchiveExtractor:
+    App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Extractor\EeaArchiveExtractor:
         arguments:
             $targetDirectory: '%app.eea_extraction_dir%'
 

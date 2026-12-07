@@ -26,7 +26,7 @@ final class ImportRunRepository extends ServiceEntityRepository implements Impor
     /**
      * @throws DatabaseAccessRepositoryException
      */
-    public function findLatestRequestedTo(ImportOperation $operation, ImportStatus $status): ?\DateTimeImmutable
+    public function findLatestByCriteria(ImportOperation $operation, ImportStatus $status): ?\DateTimeImmutable
     {
         try {
             /** @var \DateTimeImmutable|null $date */
