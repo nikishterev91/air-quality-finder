@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\DTO\Result;
 
+use App\AirQualityFinder\Application\Exception\CityNotFoundException;
 use App\AirQualityFinder\Domain\Entity\City;
 
 final readonly class ExistingCities
@@ -19,26 +20,20 @@ final readonly class ExistingCities
     }
 
     /**
-     * @param list<City> $cities
+     * @param list<City>          $cities
+     * @param array<string, City> $citiesByName
      */
-    public static function create(array $cities): self
+    public static function create(array $cities, array $citiesByName): self
     {
-        return new self($cities, self::byName($cities));
+        return new self($cities, $citiesByName);
     }
 
     /**
-     * @param list<City> $cities
-     *
-     * @return array<string, City>
+     * @throws CityNotFoundException
      */
-    public static function byName(array $cities): array
+    public function locate(string $cityName): City
     {
-        $byName = [];
-
-        foreach ($cities as $city) {
-            $byName[$city->getName()] = $city;
-        }
-
-        return $byName;
+        return $this->byName[$cityName]
+            ?? throw CityNotFoundException::create(\sprintf('Unable to locate city using name "%s".', $cityName));
     }
 }

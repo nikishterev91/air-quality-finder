@@ -7,6 +7,7 @@ namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Reposito
 use App\AirQualityFinder\Application\Contract\Adapter\CityRepositoryInterface;
 use App\AirQualityFinder\Application\DTO\Result\ExistingCities;
 use App\AirQualityFinder\Domain\Entity\City;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper\CityRepositoryMapper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -27,6 +28,6 @@ final class CityRepository extends ServiceEntityRepository implements CityReposi
             ->getQuery()
             ->getResult();
 
-        return ExistingCities::create($cities);
+        return CityRepositoryMapper::map($cities);
     }
 }

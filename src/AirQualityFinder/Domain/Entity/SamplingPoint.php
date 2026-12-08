@@ -12,7 +12,6 @@ use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'sampling_points')]
-#[ORM\Index(name: 'idx_sampling_points_city_id', columns: ['city_id'])]
 #[ORM\UniqueConstraint(name: 'uniq_sampling_points_external_id', columns: ['external_id'])]
 final class SamplingPoint
 {

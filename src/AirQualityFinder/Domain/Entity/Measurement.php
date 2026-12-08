@@ -18,7 +18,7 @@ use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'measurements')]
-#[ORM\Index(name: 'idx_measurements_pollutant', columns: ['pollutant_id'])]
+#[ORM\Index(name: 'idx_measurements_granularity_period_start', columns: ['granularity', 'sampling_start'])]
 #[ORM\UniqueConstraint(name: 'uniq_measurements_sampling_point_pollutant_period', columns: ['sampling_point_id', 'pollutant_id', 'granularity', 'source_derivation', 'sampling_start', 'sampling_end'])]
 final class Measurement
 {
