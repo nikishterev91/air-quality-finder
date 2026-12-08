@@ -10,6 +10,7 @@ use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\DataSourceException;
+use App\AirQualityFinder\Application\Service\Aggregation\AirQualityAggregationCoordinator;
 use App\AirQualityFinder\Application\Service\Import\ObservationImportCoordinator;
 use App\AirQualityFinder\Application\Service\Synchronization\MonitorCatalogCoordinator;
 use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
@@ -20,6 +21,7 @@ final readonly class ApplicationCoordinator implements ApplicationCoordinatorInt
     public function __construct(
         private MonitorCatalogCoordinator $monitorCatalogCoordinator,
         private ObservationImportCoordinator $observationImportCoordinator,
+        private AirQualityAggregationCoordinator $aggregationCoordinator,
     ) {
     }
 
@@ -34,6 +36,10 @@ final readonly class ApplicationCoordinator implements ApplicationCoordinatorInt
     {
         if ($coordinator instanceof MonitorCatalogCoordinator) {
             return $this->monitorCatalogCoordinator->coordinate($context);
+        }
+
+        if ($coordinator instanceof AirQualityAggregationCoordinator) {
+            return $this->aggregationCoordinator->coordinate($context);
         }
 
         return $this->observationImportCoordinator->coordinate($context);

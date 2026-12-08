@@ -59,19 +59,15 @@ final class Version20261202220000 extends AbstractMigration
                  external_id VARCHAR(255) NOT NULL,
                  city_id UUID NOT NULL,
                  created_at TIMESTAMP(0) WITH TIME ZONE NOT NULL,
-                 PRIMARY KEY(id)
+                 PRIMARY KEY(id),
+
+                 CONSTRAINT FK_SAMPLING_POINTS_CITY
+                   FOREIGN KEY (city_id)
+                   REFERENCES cities (id),
+
+                CONSTRAINT UNIQ_SAMPLING_POINTS_EXTERNAL_ID
+                    UNIQUE (external_id)
              )
-        ');
-
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_SAMPLING_POINTS_EXTERNAL_ID ON sampling_points (external_id)');
-
-        $this->addSql('CREATE INDEX IDX_SAMPLING_POINTS_CITY_ID ON sampling_points (city_id)');
-
-        $this->addSql('
-             ALTER TABLE sampling_points
-             ADD CONSTRAINT FK_SAMPLING_POINTS_CITY
-             FOREIGN KEY (city_id)
-             REFERENCES cities (id)
         ');
 
         $this->addSql('
@@ -82,12 +78,15 @@ final class Version20261202220000 extends AbstractMigration
                  abbreviation VARCHAR(10) NOT NULL,
                  created_at TIMESTAMP(0) WITH TIME ZONE NOT NULL,
                  updated_at TIMESTAMP(0) WITH TIME ZONE DEFAULT NULL,
-                 PRIMARY KEY(id)
+                 PRIMARY KEY(id),
+
+                 CONSTRAINT UNIQ_POLLUTANTS_EXTERNAL_ID
+                    UNIQUE(external_id),
+
+                 CONSTRAINT UNIQ_POLLUTANTS_ABBREVIATION
+                    UNIQUE(abbreviation)
              )
         ');
-
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_POLLUTANTS_EXTERNAL_ID ON pollutants (external_id)');
-        $this->addSql('CREATE UNIQUE INDEX UNIQ_POLLUTANTS_ABBREVIATION ON pollutants (abbreviation)');
 
         $this->addSql('
             CREATE TABLE measurements (
@@ -130,7 +129,7 @@ final class Version20261202220000 extends AbstractMigration
             )
         ');
 
-        $this->addSql('CREATE INDEX IDX_MEASUREMENTS_POLLUTANT ON measurements (pollutant_id)');
+        $this->addSql('CREATE INDEX IDX_MEASUREMENTS_GRANULARITY_PERIOD_START ON measurements (granularity, sampling_start)');
 
         $this->addSql('
             CREATE TABLE city_air_quality_averages (
@@ -148,14 +147,14 @@ final class Version20261202220000 extends AbstractMigration
                 created_at TIMESTAMP(0) WITH TIME ZONE NOT NULL,
                 PRIMARY KEY (id),
 
-                CONSTRAINT UNIQ_CITY_AIR_QUALITY_AVERAGES_PERIOD
-                    UNIQUE (city_id, granularity, measured_at),
-
                 CONSTRAINT FK_CITY_AIR_QUALITY_AVERAGES_CITY
                     FOREIGN KEY (city_id) REFERENCES cities (id),
 
                 CONSTRAINT FK_CITY_AIR_QUALITY_AVERAGES_POLLUTANT
-                    FOREIGN KEY (dominant_pollutant_id) REFERENCES pollutants (id)
+                    FOREIGN KEY (dominant_pollutant_id) REFERENCES pollutants (id),
+
+                CONSTRAINT UNIQ_CITY_AIR_QUALITY_AVERAGES_PERIOD
+                    UNIQUE (city_id, measured_at)
             )
         ');
     }

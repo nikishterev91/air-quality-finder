@@ -59,6 +59,11 @@ final class City
         return new self($name);
     }
 
+    public function getId(): UuidInterface
+    {
+        return $this->id;
+    }
+
     public function getName(): string
     {
         return $this->name;

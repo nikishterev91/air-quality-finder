@@ -27,7 +27,7 @@ final class ImportRunRepository extends ServiceEntityRepository implements Impor
     {
         /** @var string|null $date */
         $date = $this->createQueryBuilder('ir')
-            ->select('ir.requestedFrom')
+            ->select('ir.requestedTo')
             ->where('ir.operation = :operation')
             ->andWhere('ir.status = :status')
             ->setParameter('operation', $operation)

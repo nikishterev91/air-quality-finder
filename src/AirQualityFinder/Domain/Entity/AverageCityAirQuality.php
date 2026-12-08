@@ -16,7 +16,7 @@ use Ramsey\Uuid\UuidInterface;
 
 #[ORM\Entity]
 #[ORM\Table(name: 'city_air_quality_averages')]
-#[ORM\UniqueConstraint(name: 'uniq_city_air_quality_averages_period', columns: ['city_id', 'granularity', 'measured_at'])]
+#[ORM\UniqueConstraint(name: 'uniq_city_air_quality_averages_period', columns: ['city_id', 'measured_at'])]
 final class AverageCityAirQuality
 {
     #[ORM\Id]
@@ -96,5 +96,45 @@ final class AverageCityAirQuality
     public function getId(): UuidInterface
     {
         return $this->id;
+    }
+
+    public function getCity(): City
+    {
+        return $this->city;
+    }
+
+    public function getDominantPollutant(): Pollutant
+    {
+        return $this->dominantPollutant;
+    }
+
+    public function getSource(): Source
+    {
+        return $this->source;
+    }
+
+    public function getQualitativeCategory(): QualitativeCategory
+    {
+        return $this->category;
+    }
+
+    public function getAverageConcentration(): Concentration
+    {
+        return $this->averageConcentration;
+    }
+
+    public function getGranularity(): TemporalGranularity
+    {
+        return $this->granularity;
+    }
+
+    public function getMeasuredAt(): \DateTimeImmutable
+    {
+        return $this->measuredAt;
+    }
+
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Infrastructure\Adapter\Inbound\CLI;
 
+use App\AirQualityFinder\Application\Contract\Service\AirQualityAggregationCoordinatorInterface;
 use App\AirQualityFinder\Application\Contract\Service\ApplicationCoordinatorInterface;
 use App\AirQualityFinder\Application\Contract\Service\CoordinatorInterface;
 use App\AirQualityFinder\Application\Contract\Service\MonitorCatalogCoordinatorInterface;
@@ -42,7 +43,8 @@ final class ExecutionContextCommand extends Command
     public function __construct(
         private readonly ApplicationCoordinatorInterface $applicationCoordinator,
         private readonly MonitorCatalogCoordinatorInterface $monitorCatalogCoordinator,
-        private readonly ObservationImportCoordinatorInterface $observationImportCoordinator,
+        private readonly ObservationImportCoordinatorInterface $observationCoordinator,
+        private readonly AirQualityAggregationCoordinatorInterface $aggregationCoordinator,
         private readonly LoggerInterface $logger,
     ) {
         parent::__construct();
@@ -187,10 +189,12 @@ final class ExecutionContextCommand extends Command
 
     private function determineCoordinator(ImportOperation $operation): CoordinatorInterface
     {
-        if (ImportOperation::REFERENCE_SYNC === $operation) {
-            return $this->monitorCatalogCoordinator;
-        }
-
-        return $this->observationImportCoordinator;
+        return match ($operation) {
+            ImportOperation::DAILY_IMPORT ,
+            ImportOperation::HOURLY_IMPORT,
+            ImportOperation::DAILY_DERIVATION => $this->observationCoordinator,
+            ImportOperation::REFERENCE_SYNC => $this->monitorCatalogCoordinator,
+            ImportOperation::CITY_AIR_QUALITY_AGGREGATION => $this->aggregationCoordinator,
+        };
     }
 }
