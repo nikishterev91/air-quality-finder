@@ -4,57 +4,57 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\DTO\Result;
 
+use App\AirQualityFinder\Application\Exception\PollutantNotFoundException;
 use App\AirQualityFinder\Domain\Entity\Pollutant;
 use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
 
-/**
- * @phpstan-type AbbreviationData array<value-of<PollutantAbbreviation>, Pollutant>
- * @phpstan-type ExternalIdData array<non-empty-string, Pollutant>
- * @phpstan-type AbbreviationExternalIdData array{
- *     0: AbbreviationData,
- *     1: ExternalIdData
- * }
- */
 final readonly class ExistingPollutants
 {
     /**
-     * @param list<Pollutant>  $pollutants
-     * @param AbbreviationData $byAbbreviation
-     * @param ExternalIdData   $byExternalId
+     * @param list<Pollutant>                                   $pollutants
+     * @param array<string, Pollutant>                          $byId
+     * @param array<non-empty-string, Pollutant>                $byExternalId
+     * @param array<value-of<PollutantAbbreviation>, Pollutant> $byAbbreviation
      */
     private function __construct(
         public array $pollutants,
-        public array $byAbbreviation,
+        public array $byId,
         public array $byExternalId,
+        public array $byAbbreviation,
     ) {
     }
 
     /**
-     * @param list<Pollutant> $pollutants
+     * @param list<Pollutant>                                   $pollutants
+     * @param array<string, Pollutant>                          $byId
+     * @param array<non-empty-string, Pollutant>                $byExternalId
+     * @param array<value-of<PollutantAbbreviation>, Pollutant> $byAbbreviation
      */
-    public static function create(array $pollutants): self
-    {
-        [$byAbbreviation, $byExternalId] = self::byAbbreviationAndExternalId($pollutants);
-
-        return new self($pollutants, $byAbbreviation, $byExternalId);
+    public static function create(
+        array $pollutants,
+        array $byId,
+        array $byExternalId,
+        array $byAbbreviation,
+    ): self {
+        return new self($pollutants, $byId, $byExternalId, $byAbbreviation);
     }
 
     /**
-     * @param list<Pollutant> $pollutants
-     *
-     * @return AbbreviationExternalIdData
+     * @throws PollutantNotFoundException
      */
-    private static function byAbbreviationAndExternalId(array $pollutants): array
+    public function locate(string $identifier): Pollutant
     {
-        $byAbbreviation = [];
-        $byExternalId = [];
+        return $this->byId[$identifier]
+            ?? $this->byExternalId[$identifier]
+            ?? $this->byAbbreviation[$identifier]
+            ?? throw PollutantNotFoundException::create(\sprintf('Unable to locate pollutant using identifier "%s".', $identifier));
+    }
 
-        foreach ($pollutants as $pollutant) {
-            $byAbbreviation[$pollutant->getAbbreviation()->value] = $pollutant;
-            $byExternalId[$pollutant->getExternalId()] = $pollutant;
-        }
-
-        /** @var ExternalIdData $byExternalId */
-        return [$byAbbreviation, $byExternalId];
+    /**
+     * @return list<non-empty-string>
+     */
+    public function getExternalIds(): array
+    {
+        return \array_keys($this->byExternalId);
     }
 }

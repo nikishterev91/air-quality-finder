@@ -12,6 +12,11 @@ use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository\Sam
 
 /**
  * @phpstan-import-type SamplingPointReferenceData from SamplingPointRepository
+ *
+ * @phpstan-type SamplingPointIdentifies array{
+ *     0: array<string, SamplingPoint>,
+ *     1: array<string, SamplingPoint>
+ * }
  */
 final readonly class SamplingPointRepositoryMapper
 {
@@ -20,7 +25,9 @@ final readonly class SamplingPointRepositoryMapper
      */
     public static function mapSamplingPoints(array $samplingPoints): ExistingSamplingPoints
     {
-        return ExistingSamplingPoints::create($samplingPoints);
+        [$byId, $byExternalId] = self::mapIdentifiers($samplingPoints);
+
+        return ExistingSamplingPoints::create($samplingPoints, $byId, $byExternalId);
     }
 
     /**
@@ -38,5 +45,23 @@ final readonly class SamplingPointRepositoryMapper
         );
 
         return SamplingPointReferences::create($references);
+    }
+
+    /**
+     * @param list<SamplingPoint> $samplingPoints
+     *
+     * @return SamplingPointIdentifies
+     */
+    private static function mapIdentifiers(array $samplingPoints): array
+    {
+        $byId = [];
+        $byExternalId = [];
+
+        foreach ($samplingPoints as $samplingPoint) {
+            $byId[$samplingPoint->getId()->toString()] = $samplingPoint;
+            $byExternalId[$samplingPoint->getExternalId()] = $samplingPoint;
+        }
+
+        return [$byId, $byExternalId];
     }
 }

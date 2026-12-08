@@ -12,7 +12,7 @@ use Symfony\Component\Validator\ConstraintViolationListInterface;
  *     message: string
  * }>
  */
-final readonly class ViolationListFormater
+final readonly class ViolationListFormatter
 {
     /**
      * @return ValidationErrorPayload

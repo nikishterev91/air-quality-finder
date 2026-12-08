@@ -9,7 +9,7 @@ use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\MonitoringCat
 use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception\EeaApiRequestClientException;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exception\EeaApiResponseClientException;
-use App\AirQualityFinder\Infrastructure\Utilities\ViolationListFormater;
+use App\AirQualityFinder\Infrastructure\Utilities\ViolationListFormatter;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
 use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
 use Symfony\Contracts\HttpClient\Exception\HttpExceptionInterface;
@@ -101,7 +101,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
 
             $this->validator->validateCities($cityData);
         } catch (ValidationFailedException $exception) {
-            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid city catalog response. Validation failed: %s', \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
+            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid city catalog response. Validation failed: %s', \json_encode(ViolationListFormatter::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
 
         return $cityData;
@@ -136,7 +136,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
 
             $this->validator->validateSamplingPointsForCity($samplingPointData);
         } catch (ValidationFailedException $exception) {
-            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid sampling point catalog response for city "%s". Validation failed: %s', $cityName, \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
+            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid sampling point catalog response for city "%s". Validation failed: %s', $cityName, \json_encode(ViolationListFormatter::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
 
         return $this->mapSamplingPointsToCountry($samplingPointData);
@@ -156,7 +156,7 @@ final readonly class EeaApiClient implements ApiClientCatalogInterface
 
             $this->validator->validatePollutants($pollutantData);
         } catch (ValidationFailedException $exception) {
-            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid pollutant catalog response. Validation failed: %s', \json_encode(ViolationListFormater::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
+            throw EeaApiResponseClientException::create(\sprintf('The EEA API returned an invalid pollutant catalog response. Validation failed: %s', \json_encode(ViolationListFormatter::format($exception->getViolations()), JSON_THROW_ON_ERROR)), $exception);
         }
 
         return $pollutantData;

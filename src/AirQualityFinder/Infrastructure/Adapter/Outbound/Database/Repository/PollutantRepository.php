@@ -7,6 +7,7 @@ namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Reposito
 use App\AirQualityFinder\Application\Contract\Adapter\PollutantRepositoryInterface;
 use App\AirQualityFinder\Application\DTO\Result\ExistingPollutants;
 use App\AirQualityFinder\Domain\Entity\Pollutant;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper\PollutantRepositoryMapper;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -27,7 +28,7 @@ final class PollutantRepository extends ServiceEntityRepository implements Pollu
             ->getQuery()
             ->getResult();
 
-        return ExistingPollutants::create($pollutants);
+        return PollutantRepositoryMapper::map($pollutants);
     }
 
     /**

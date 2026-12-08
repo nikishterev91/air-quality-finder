@@ -5,12 +5,25 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository;
 
 use App\AirQualityFinder\Application\Contract\Adapter\MeasurementRepositoryInterface;
+use App\AirQualityFinder\Application\DTO\Input\ObservationRetrievalCriteria;
 use App\AirQualityFinder\Application\Exception\DatabaseAccessRepositoryException;
 use App\AirQualityFinder\Domain\Entity\Measurement;
+use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper\MeasurementRepositoryMapper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Types\Types;
 
+/**
+ * @phpstan-type ObservationRow array{
+ *     sampling_point_id: non-empty-string,
+ *     pollutant_id: non-empty-string,
+ *     concentration_unit: non-empty-string,
+ *     source_origin: non-empty-string,
+ *     measurement_start_date: non-empty-string,
+ *     max_concentration: numeric-string,
+ * }
+ */
 final readonly class MeasurementRepository implements MeasurementRepositoryInterface
 {
     private const int MAX_BATCH_SIZE = 4000;
@@ -130,12 +143,54 @@ final readonly class MeasurementRepository implements MeasurementRepositoryInter
 
         try {
             $this->connection->executeStatement($sql, $parameters, $types);
-
-            unset($measurements);
-
-            \gc_collect_cycles();
         } catch (Exception $exception) {
             throw DatabaseAccessRepositoryException::create(\sprintf('Unable to insert measurements Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
+        }
+    }
+
+    /**
+     * @throws DatabaseAccessRepositoryException
+     */
+    public function iterateMaximumDailyConcentrations(ObservationRetrievalCriteria $criteria): \Generator
+    {
+        try {
+            $result = $this->connection->executeQuery(
+                <<<'SQL'
+                SELECT
+                    m.sampling_point_id,
+                    m.pollutant_id,
+                    MAX(m.concentration_unit) as concentration_unit,
+                    m.source_origin,
+                   (m.sampling_start AT TIME ZONE 'UTC')::date AS measurement_start_date,
+                   MAX(m.concentration_value) AS max_concentration
+                FROM measurements m
+                WHERE (m.sampling_start AT TIME ZONE 'UTC')::date >= :from
+                    AND (m.sampling_start AT TIME ZONE 'UTC')::date <= :to
+                    AND m.granularity = :granularity
+                GROUP BY
+                    m.sampling_point_id,
+                    m.pollutant_id,
+                    m.source_origin,
+                    (m.sampling_start AT TIME ZONE 'UTC')::date
+            SQL,
+                [
+                    'from' => $criteria->requestedFrom,
+                    'to' => $criteria->requestedTo,
+                    'granularity' => TemporalGranularity::HOURLY->value,
+                ],
+                [
+                    'from' => Types::DATETIME_IMMUTABLE,
+                    'to' => Types::DATETIME_IMMUTABLE,
+                    'granularity' => Types::STRING,
+                ]
+            );
+
+            /** @var ObservationRow $row */
+            foreach ($result->iterateAssociative() as $row) {
+                yield MeasurementRepositoryMapper::map($row);
+            }
+        } catch (Exception $exception) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to extract maximum concentration levels. Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
         }
     }
 }

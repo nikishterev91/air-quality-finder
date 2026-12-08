@@ -16,7 +16,7 @@ use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Exceptio
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Extractor\EeaArchiveExtractor;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\DataSource\Eea\Reader\EeaObservationReader;
 use App\AirQualityFinder\Infrastructure\Utilities\DateConverter;
-use App\AirQualityFinder\Infrastructure\Utilities\ViolationListFormater;
+use App\AirQualityFinder\Infrastructure\Utilities\ViolationListFormatter;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 use Symfony\Component\Validator\Exception\ValidationFailedException;
@@ -267,7 +267,7 @@ final class EeaDataSource implements DataSourceInterface
         } catch (ValidationFailedException $exception) {
             try {
                 $errorMessage = \json_encode(
-                    ViolationListFormater::format($exception->getViolations()),
+                    ViolationListFormatter::format($exception->getViolations()),
                     JSON_THROW_ON_ERROR
                 );
             } catch (\JsonException $exception) {

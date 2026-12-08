@@ -22,7 +22,6 @@ use App\AirQualityFinder\Domain\Entity\ImportRun;
 use App\AirQualityFinder\Domain\Entity\Measurement;
 use App\AirQualityFinder\Domain\Entity\Pollutant;
 use App\AirQualityFinder\Domain\Entity\SamplingPoint;
-use App\AirQualityFinder\Domain\Enum\Derivation;
 use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
 use App\AirQualityFinder\Domain\Exception\UnsupportedMeasurementUnitException;
 use App\AirQualityFinder\Domain\Service\QualitativeCategoryClassifier;
@@ -38,7 +37,7 @@ use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\TransactionMan
  */
 final readonly class ObservationImporter
 {
-    private const int BATCH_SIZE = 4000;
+    private const int BATCH_SIZE = 1000;
 
     public function __construct(
         private MeasurementRepositoryInterface $measurementRepository,
@@ -94,7 +93,7 @@ final readonly class ObservationImporter
             operation: $context->operation,
             requestedFrom: $criteria->requestedFrom,
             requestedTo: $criteria->requestedTo,
-            granularity: $context->granularity,
+            granularity: $criteria->granularity,
         );
 
         $importRun = ImportRun::start($metadata);
@@ -123,28 +122,18 @@ final readonly class ObservationImporter
 
         try {
             foreach ($provider->provide() as $observation) {
-                $pollutantExternalId = $observation->pollutantExternalId;
-                $samplingPointExternalId = $observation->samplingPointExternalId;
-
-                if (!isset($pollutants->byExternalId[$pollutantExternalId])) {
-                    throw ObservationImportException::create(\sprintf('Cannot import observation: pollutant with external identifier "%s" was not found.', $pollutantExternalId));
-                }
-
-                if (!isset($samplingPoints->byExternalId[$samplingPointExternalId])) {
-                    throw ObservationImportException::create(\sprintf('Cannot import observation: sampling point with external identifier "%s" was not found.', $samplingPointExternalId));
-                }
-
                 if (self::BATCH_SIZE === \count($measurements)) {
                     $this->measurementRepository->save($measurements);
+
                     $counter += self::BATCH_SIZE;
                     $measurements = [];
                 }
 
                 $measurement = $this->buildMeasurement(
-                    $pollutants->byExternalId[$pollutantExternalId],
-                    $samplingPoints->byExternalId[$samplingPointExternalId],
+                    $pollutants->locate($observation->pollutantExternalId),
+                    $samplingPoints->locate($observation->samplingPointExternalId),
                     $observation,
-                    $criteria,
+                    $criteria
                 );
 
                 $measurements[] = $measurement;
@@ -195,7 +184,7 @@ final readonly class ObservationImporter
     ): MeasurementMetadata {
         $source = Source::create(
             origin: $observation->origin,
-            derivation: Derivation::REPORTED
+            derivation: $criteria->derivation,
         );
 
         $concentration = Concentration::create(

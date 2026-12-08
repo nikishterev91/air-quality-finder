@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\DTO\Input;
 
+use App\AirQualityFinder\Domain\Enum\Derivation;
 use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
 use App\AirQualityFinder\Domain\Enum\ValidityStatus;
 
@@ -20,6 +21,7 @@ final readonly class ObservationRetrievalCriteria
         public array $pollutantIdentifiers,
         public TemporalGranularity $granularity,
         public ValidityStatus $status,
+        public Derivation $derivation,
         public \DateTimeImmutable $requestedFrom,
         public \DateTimeImmutable $requestedTo,
     ) {
@@ -36,6 +38,7 @@ final readonly class ObservationRetrievalCriteria
         array $pollutantIdentifiers,
         TemporalGranularity $granularity,
         ValidityStatus $status,
+        Derivation $derivation,
         \DateTimeImmutable $requestedFrom,
         \DateTimeImmutable $requestedTo,
     ): self {
@@ -45,6 +48,7 @@ final readonly class ObservationRetrievalCriteria
             $pollutantIdentifiers,
             $granularity,
             $status,
+            $derivation,
             $requestedFrom,
             $requestedTo
         );
