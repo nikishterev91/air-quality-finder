@@ -143,10 +143,6 @@ final readonly class MeasurementRepository implements MeasurementRepositoryInter
 
         try {
             $this->connection->executeStatement($sql, $parameters, $types);
-
-            //            unset($measurements);
-            //
-            //            \gc_collect_cycles();
         } catch (Exception $exception) {
             throw DatabaseAccessRepositoryException::create(\sprintf('Unable to insert measurements Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
         }

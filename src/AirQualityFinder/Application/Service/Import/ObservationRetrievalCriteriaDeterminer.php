@@ -89,8 +89,6 @@ final readonly class ObservationRetrievalCriteriaDeterminer
             throw ObservationImportPrerequisitesException::create('Cannot determine the observation retrieval period because no completed hourly import was found.');
         }
 
-        \dump($latestDate->format('Y-m-d H:i:s'));
-
         // Prevent overlapping
         return [Date::addHour($latestDate), Date::now()];
     }
