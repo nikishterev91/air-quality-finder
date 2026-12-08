@@ -11,7 +11,6 @@ use App\AirQualityFinder\Application\Contract\Service\ObservationImportCoordinat
 use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Enum\ImportType;
-use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
 use App\AirQualityFinder\Infrastructure\Utilities\DateConverter;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -25,7 +24,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @phpstan-type ContextData array{
  *    import_type: value-of<ImportType>,
  *    import_operation: value-of<ImportOperation>,
- *    granularity: value-of<TemporalGranularity>|null,
  *    requested_from: string|null,
  *    requested_to: string|null,
  * }
@@ -62,11 +60,6 @@ final class ExecutionContextCommand extends Command
                 'import-operation',
                 InputArgument::REQUIRED,
                 'The import operation to execute.',
-            )
-            ->addArgument(
-                'granularity',
-                InputArgument::REQUIRED,
-                'The temporal granularity to import.',
             )
             ->addArgument(
                 'from',
@@ -127,12 +120,11 @@ final class ExecutionContextCommand extends Command
 
     private function buildRequest(InputInterface $input, SymfonyStyle $io): ?ExecutionContext
     {
-        [$type, $operation, $granularity, $from, $to] = $this->getInputArguments($input);
+        [$type, $operation, $from, $to] = $this->getInputArguments($input);
 
         if (
             !\is_string($type)
             || !\is_string($operation)
-            || !\is_string($granularity)
             || (null !== $from && !\is_string($from))
             || (null !== $to && !\is_string($to))
         ) {
@@ -143,9 +135,6 @@ final class ExecutionContextCommand extends Command
             return $this->reportValidationError($io, \sprintf('Invalid observation import type "%s".', $type));
         }
 
-        if (null === TemporalGranularity::tryFrom($granularity)) {
-            return $this->reportValidationError($io, \sprintf('Invalid temporal granularity "%s".', $granularity));
-        }
         if (null === ImportOperation::tryFrom($operation)) {
             return $this->reportValidationError($io, \sprintf('Invalid observation import operation "%s".', $type));
         }
@@ -156,21 +145,19 @@ final class ExecutionContextCommand extends Command
         return ExecutionContext::create(
             type: ImportType::from($type),
             operation: ImportOperation::from($operation),
-            granularity: TemporalGranularity::from($granularity),
             requestedFrom: null !== $from ? DateConverter::fromString($from, 'UTC') : null,
             requestedTo: null !== $to ? DateConverter::fromString($to, 'UTC') : null,
         );
     }
 
     /**
-     * @return array{mixed, mixed, mixed, mixed, mixed}
+     * @return array{mixed, mixed, mixed, mixed}
      */
     private function getInputArguments(InputInterface $input): array
     {
         return [
             $input->getArgument('import-type'),
             $input->getArgument('import-operation'),
-            $input->getArgument('granularity'),
             $input->getArgument('from'),
             $input->getArgument('to'),
         ];
@@ -193,7 +180,6 @@ final class ExecutionContextCommand extends Command
         return [
             'import_type' => $request->type->value,
             'import_operation' => $request->operation->value,
-            'granularity' => $request->granularity->value,
             'requested_from' => $this->requestedStart,
             'requested_to' => $this->requestedEnd,
         ];

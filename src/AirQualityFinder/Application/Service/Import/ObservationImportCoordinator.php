@@ -14,6 +14,7 @@ use App\AirQualityFinder\Application\DTO\Result\ExistingSamplingPoints;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\DataSourceException;
+use App\AirQualityFinder\Application\Service\Import\Provider\DailyObservationProvider;
 use App\AirQualityFinder\Application\Service\Import\Provider\ExternalObservationProvider;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
@@ -29,6 +30,7 @@ use App\AirQualityFinder\Domain\Exception\UnsupportedMeasurementUnitException;
 final readonly class ObservationImportCoordinator implements ObservationImportCoordinatorInterface
 {
     public function __construct(
+        private DailyObservationProvider $dailyObservationProvider,
         private ExternalObservationProvider $externalObservationProvider,
         private ObservationImporter $importer,
         private ObservationRetrievalCriteriaDeterminer $determiner,
@@ -59,8 +61,6 @@ final readonly class ObservationImportCoordinator implements ObservationImportCo
     }
 
     /**
-     * Preloads sampling point reference data and entities to avoid database lookups during import.
-     *
      * @return PreloadedReferenceData
      */
     private function preloadReferenceData(): array
@@ -74,6 +74,9 @@ final readonly class ObservationImportCoordinator implements ObservationImportCo
 
     private function getProvider(ImportOperation $operation): ObservationProviderInterface
     {
-        return $this->externalObservationProvider;
+        return match ($operation) {
+            ImportOperation::DAILY_IMPORT, ImportOperation::HOURLY_IMPORT => $this->externalObservationProvider,
+            default => $this->dailyObservationProvider,
+        };
     }
 }

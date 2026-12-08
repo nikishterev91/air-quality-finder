@@ -23,6 +23,7 @@ final class Pollutant
     #[ORM\GeneratedValue(strategy: 'NONE')]
     private UuidInterface $id;
 
+    /** @var non-empty-string */
     #[ORM\Column(length: 255, unique: true)]
     private string $externalId;
 
@@ -76,11 +77,17 @@ final class Pollutant
         return $this->abbreviation;
     }
 
+    /**
+     * @return non-empty-string
+     */
     public function getExternalId(): string
     {
         return $this->externalId;
     }
 
+    /**
+     * @param non-empty-string $externalId
+     */
     public function setExternalId(string $externalId): void
     {
         $this->externalId = $externalId;
