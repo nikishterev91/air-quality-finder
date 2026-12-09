@@ -16,7 +16,7 @@ services:
     depends_on:
       database:
         condition: service_healthy
-    command: ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/index.php"]
+    command: ["php", "-S", "0.0.0.0:8000", "-t", "public", "public/router.php"]
 
   database:
     image: postgres:16
