@@ -13,7 +13,7 @@ use Symfony\Component\Validator\Constraints\Compound;
 use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 /**
- * @phpstan-import-type AirQualitySearchPeriod from AirQualityValidator
+ * @phpstan-import-type AirQualitySearchData from AirQualityValidator
  */
 final class AirQualitySearchPeriodConstraint extends Compound
 {
@@ -29,9 +29,11 @@ final class AirQualitySearchPeriodConstraint extends Compound
              * The callback assumes that the payload keys exist and that both values
              * have already passed NotBlank and Date validation.
              *
-             * @param AirQualitySearchPeriod $value
+             * @param AirQualitySearchData $value
              */
             new Assert\Callback(static function (array $value, ExecutionContextInterface $context): void {
+                /** @var AirQualitySearchData $value */
+
                 $searchStart = DateConverter::fromString($value['from_date'], 'UTC');
                 $searchEnd = DateConverter::fromString($value['to_date'], 'UTC');
 

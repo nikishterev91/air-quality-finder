@@ -10,7 +10,6 @@ use App\AirQualityFinder\Application\DTO\Result\CleanestCity;
 use App\AirQualityFinder\Application\Exception\DatabaseAccessRepositoryException;
 use App\AirQualityFinder\Domain\Entity\AverageCityAirQuality;
 use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
-use App\AirQualityFinder\Infrastructure\Adapter\Inbound\Http\AirQualityMapper;
 use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper\AirQualityRepositoryMapper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
@@ -23,6 +22,7 @@ use Doctrine\DBAL\Types\Types;
  *      average_sub_index: numeric-string,
  *      dominant_pollutant_abbreviation: value-of<PollutantAbbreviation>,
  *      average_concentration: numeric-string,
+ *      concentration_unit: non-empty-string
  *  }
  */
 final readonly class AverageCityAirQualityRepository implements AverageCityAirQualityRepositoryInterface
@@ -40,55 +40,56 @@ final readonly class AverageCityAirQualityRepository implements AverageCityAirQu
     public function findCleanestCity(AirQualityPeriod $period): CleanestCity
     {
         try {
-            /** @var CleanestCityData $result */
+            /** @var CleanestCityData|false $result */
             $result = $this->connection->fetchAssociative(
                 <<<'SQL'
-                WITH city_pollutant_daily AS (
+                WITH city_pollutant_period AS (
                     SELECT
-                        caqa.id AS caqa_id,
-                        caqa.city_id AS city_id,
-                        c.city_name AS city_name,
-                        caqa.pollutant_id AS pollutant_id,
-                        p.abbreviation AS pollutant_abbreviation,
-                        caqa.sampling_start AS sampling_start,
-                        AVG(m.category_sub_index) AS average_sub_index,
-                        AVG(m.concentration_value) AS average_concentration
+                        c.id AS city_id,
+                        c.name AS city_name,
+                        p.abbreviation AS dominant_pollutant_abbreviation,
+                        AVG(caqa.category_sub_index) AS average_sub_index,
+                        AVG(caqa.average_concentration_value) AS average_concentration,
+                        MAX(caqa.category_name) AS qualitative_category,
+                        MAX(caqa.average_concentration_unit) AS concentration_unit
                     FROM city_air_quality_averages caqa
                     INNER JOIN cities c
-                        on caqa.city_id = c.id
+                        ON caqa.city_id = c.id
                     INNER JOIN pollutants p
-                        ON caqa.pollutant_id = p.id
-                    WHERE caqa.sampling_start >= :from
-                        AND caqa.sampling_end <= :to
+                        ON caqa.dominant_pollutant_id = p.id
+                    WHERE caqa.measured_at >= :from
+                        AND caqa.measured_at <= :to
                     GROUP BY
                         c.id,
+                        c.name,
                         p.id,
-                        caqa.sampling_start
+                        p.abbreviation
                 ),
                 ranked AS (
                     SELECT
                         *,
                         ROW_NUMBER() OVER (
-                            PARTITION BY city_id, sampling_start
                             ORDER BY
-                            average_sub_index ASC,
-                                CASE pollutant_abbreviation
+                                average_sub_index ASC,
+                                CASE dominant_pollutant_abbreviation
                                     WHEN :pm25 THEN 1
                                     WHEN :no2 THEN 2
                                     WHEN :o3 THEN 3
                                     ELSE 4
-                                END ASC
-                            ) AS ranking
-                            FROM city_pollutant_daily
+                                END ASC,
+                                city_name ASC
+                    ) AS ranking
+                    FROM city_pollutant_period
                 )
                 SELECT
                     city_name,
-                    sampling_start,
-                    pollutant_abbreviation,
+                    qualitative_category,
+                    dominant_pollutant_abbreviation,
                     average_sub_index,
                     average_concentration,
-                FROM ranked
-                WHERE ranking = 1;
+                    concentration_unit
+            FROM ranked
+            WHERE ranking = 1;
             SQL,
                 [
                     'pm25' => PollutantAbbreviation::PM25->value,
@@ -105,6 +106,10 @@ final readonly class AverageCityAirQualityRepository implements AverageCityAirQu
                     'to' => Types::DATETIME_IMMUTABLE,
                 ]
             );
+
+            if (false === $result) {
+                throw DatabaseAccessRepositoryException::create('Unable to extract the cleanest city data. AverageAirQualityRepository exception occurred: No results have been found.');
+            }
 
             return AirQualityRepositoryMapper::mapCleanestCity($result);
         } catch (Exception $exception) {

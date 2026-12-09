@@ -24,6 +24,7 @@ final readonly class AirQualityRepositoryMapper
             averageAirQualitySubIndex: (float) $data['average_sub_index'],
             dominantPollutantAbbreviation: PollutantAbbreviation::from($data['dominant_pollutant_abbreviation']),
             averageConcentration: (float) $data['average_concentration'],
+            concentrationUnit: $data['concentration_unit'],
         );
     }
 }

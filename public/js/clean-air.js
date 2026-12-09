@@ -15,7 +15,7 @@
     const panel = $('results-panel');
     const categories = new Map([
         ['good', 'Good'], ['fair', 'Fair'], ['moderate', 'Moderate'],
-        ['poor', 'Poor'], ['very_poor', 'Very Poor'], ['extremely_poor', 'Extremely Poor'],
+        ['poor', 'Poor'], ['very-poor', 'Very Poor'], ['extremely-poor', 'Extremely Poor'],
     ]);
     const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
     let pending = false;
@@ -89,12 +89,12 @@
             throw new Error('Invalid response from the search endpoint.');
         }
 
-        $('city_name').textContent = data.city;
-        $('aqi_category').textContent = categories.get(category);
-        $('aqi_value').textContent = `(AQI ${numberFormat.format(data.averageAqi)} / 6)`;
+        $('city-name').textContent = data.city;
+        $('aqi-category').textContent = categories.get(category);
+        $('aqi-value').textContent = `(AQI ${numberFormat.format(data.averageAqi)} / 6)`;
         $('aqi-badge').dataset.category = category;
-        $('pollutant_name').textContent = pollutant.name;
-        $('pollutant_value').textContent = `(${numberFormat.format(pollutant.value)} ${pollutant.unit})`;
+        $('pollutant-name').textContent = `${pollutant.name}`;
+        $('pollutant-value').textContent = `(${numberFormat.format(pollutant.value)} ${pollutant.unit})`;
         empty.hidden = true;
         result.hidden = false;
     }
