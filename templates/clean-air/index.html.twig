@@ -38,11 +38,11 @@
         <form class="search-form" id="search-form" method="get" action="{{ path('air_quality_search') }}">
             <div class="field">
                 <label for="from-date">From</label>
-                <input type="date" id="from-date" name="from" value="{{ from_date|default('') }}" required>
+                <input type="date" id="from-date" name="from_date" value="{{ from_date|default('') }}" required>
             </div>
             <div class="field">
                 <label for="to-date">To</label>
-                <input type="date" id="to-date" name="to" value="{{ to_date|default('') }}" required>
+                <input type="date" id="to-date" name="to_date" value="{{ to_date|default('') }}" required>
             </div>
             <button type="submit" class="find-button" id="find-button">
                 <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>

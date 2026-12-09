@@ -28,7 +28,7 @@
     const today = localDate(now);
 
     const maximumLookUpDate = new Date(now);
-    maximumLookUpDate.setMonth(maximumLookUpDate.getMonth() - 36);
+    maximumLookUpDate.setMonth(maximumLookUpDate.getMonth() - 35);
 
     const earliestAllowedDate = localDate(maximumLookUpDate);
 
@@ -110,7 +110,7 @@
             from.value > to.value ||
             to.value > today
         ) {
-            showError('Please select a valid date range within the last 36 months.');
+            showError('Please select a valid date range within the last 35 months.');
             return;
         }
         if (!form.reportValidity()) return;
@@ -123,8 +123,8 @@
         const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const url = new URL(app.dataset.searchUrl, document.baseURI);
-            url.searchParams.set('from', startDate);
-            url.searchParams.set('to', endDate);
+            url.searchParams.set('from_date', startDate);
+            url.searchParams.set('to_date', endDate);
             const response = await fetch(url, {
                 method: 'GET', headers: { Accept: 'application/json' },
                 signal: controller.signal,
