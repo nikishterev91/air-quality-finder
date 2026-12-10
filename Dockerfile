@@ -49,4 +49,6 @@ RUN set -eux; \
     chmod +x /usr/local/bin/duckdb; \
     rm /tmp/duckdb.tar.gz
 
+RUN duckdb :memory: "INSTALL postgres;"
+
 WORKDIR /app

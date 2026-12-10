@@ -13,7 +13,7 @@ use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\MonitoringCatalogException;
 use App\AirQualityFinder\Application\Service\Loader\ReferencePreloader;
-use App\AirQualityFinder\Application\Service\Runner\ImportRunner;
+use App\AirQualityFinder\Application\Service\Recorder\ImportProcessRecorder;
 use App\AirQualityFinder\Application\Utilities\Date;
 use App\AirQualityFinder\Domain\Exception\InvalidImportRunStateException;
 
@@ -25,7 +25,7 @@ final readonly class MonitorCatalogCoordinator implements MonitorCatalogCoordina
         private CitySynchronizer $citySynchronizer,
         private SamplingPointSynchronizer $samplingPointSynchronizer,
         private PollutantSynchronizer $pollutantSynchronizer,
-        private ImportRunner $importRunner,
+        private ImportProcessRecorder $recorder,
         private TransactionManagerInterface $transactionManager,
     ) {
     }
@@ -37,15 +37,15 @@ final readonly class MonitorCatalogCoordinator implements MonitorCatalogCoordina
      */
     public function coordinate(ExecutionContext $context): int
     {
-        $this->importRunner->start($context->type, $context->operation);
+        $this->recorder->start($context->type, $context->operation);
 
         try {
             $catalog = $this->apiClientCatalog->fetch();
             $createdCount = $this->synchronizeCatalog($catalog);
 
-            $this->importRunner->complete($createdCount, Date::now());
+            $this->recorder->complete($createdCount, Date::now());
         } catch (\Exception $exception) {
-            $this->importRunner->fail($exception->getMessage(), Date::now());
+            $this->recorder->fail($exception->getMessage(), Date::now());
 
             throw MonitoringCatalogException::create(\sprintf('Monitoring catalog synchronization failed for import type: "%s", import operationL "%s".', $context->type->value, $context->operation->value), $exception);
         }

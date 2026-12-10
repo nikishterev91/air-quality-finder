@@ -10,14 +10,16 @@ use App\AirQualityFinder\Domain\Entity\AverageCityAirQuality;
 interface AverageCityAirQualityRepositoryInterface
 {
     /**
+     * @throws DatabaseAccessRepositoryException
+     */
+    public function findCleanestCity(AirQualityPeriod $period): CleanestCity;
+
+    /**
      * @param list<AverageCityAirQuality> $aggregativeData
      *
      * @throws DatabaseAccessRepositoryException
      */
     public function save(array $aggregativeData): void;
 
-    /**
-     * @throws DatabaseAccessRepositoryException
-     */
-    public function findCleanestCity(AirQualityPeriod $period): CleanestCity;
+    public function delete(int $archivedCount, \DateTimeImmutable $cutoff): int;
 }

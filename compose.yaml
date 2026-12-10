@@ -8,9 +8,13 @@ services:
     working_dir: /app
     volumes:
       - .:/app
+      - archive_data:/app/var/archive
     environment:
       APP_ENV: dev
       DATABASE_URL: "postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/${POSTGRES_DB}?serverVersion=16&charset=utf8"
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -38,3 +42,4 @@ services:
 
 volumes:
   database_data:
+  archive_data:

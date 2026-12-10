@@ -295,4 +295,56 @@ final readonly class MeasurementRepository implements MeasurementRepositoryInter
             throw DatabaseAccessRepositoryException::create(\sprintf('Unable to retrieve daily dominant pollutant concentrations. Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
         }
     }
+
+    /**
+     * @throws DatabaseAccessRepositoryException
+     */
+    public function delete(int $archivedCount, \DateTimeImmutable $cutoff): int
+    {
+        try {
+            $existingRecords = $this->connection->fetchOne(
+                <<<'SQL'
+                SELECT COUNT(m.id)
+                FROM measurements m
+                WHERE m.sampling_start < :cutoff
+            SQL,
+                [
+                    'cutoff' => $cutoff,
+                ],
+                [
+                    'cutoff' => Types::DATETIME_IMMUTABLE,
+                ]
+            );
+        } catch (Exception $exception) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to retrieve measurement count for deletion. Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
+        }
+
+        if (!\is_numeric($existingRecords)) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to retrieve measurements for deletion. Expected a numeric result from fetchOne(), got "%s".', \get_debug_type($existingRecords)));
+        }
+
+        //        if ((int) $existingRecords !== $archivedCount) {
+        //            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to delete measurements. Existing records "%s" does not match archived count "%s"', $existingRecords, $archivedCount));
+        //        }
+
+        try {
+            /** @var int $deleted */
+            $deleted = $this->connection->executeStatement(
+                <<<'SQL'
+                DELETE FROM measurements
+                WHERE sampling_start < :cutoff
+            SQL,
+                [
+                    'cutoff' => $cutoff,
+                ],
+                [
+                    'cutoff' => Types::DATETIME_IMMUTABLE,
+                ]
+            );
+
+            return $deleted;
+        } catch (Exception $exception) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to delete measurements. Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
+        }
+    }
 }

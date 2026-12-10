@@ -9,6 +9,9 @@
 parameters:
     app.eea_download_dir: '%kernel.project_dir%/%env(resolve:EEA_DOWNLOAD_DIR)%'
     app.eea_extraction_dir: '%kernel.project_dir%/%env(resolve:EEA_EXTRACTION_DIR)%'
+    app.archive_directory: '%kernel.project_dir%/var/archive'
+    app.measurement_script: '%kernel.project_dir%/src/AirQualityFinder/Infrastructure/Adapter/Outbound/Archive/Sql/archive_measurements.sql'
+    app.averages_script: '%kernel.project_dir%/src/AirQualityFinder/Infrastructure/Adapter/Outbound/Archive/Sql/archive_air_quality_averages.sql'
 
 services:
     # default configuration for services in *this* file
@@ -33,5 +36,11 @@ services:
         arguments:
             $targetDirectory: '%app.eea_extraction_dir%'
 
-    # add more service definitions when explicit configuration is needed
-    # please note that last definitions always *replace* previous ones
+    App\AirQualityFinder\Infrastructure\Adapter\Outbound\Archive\DuckDbParquetArchiver:
+        arguments:
+            $measurementScript: '%app.measurement_script%'
+            $averageScript: '%app.averages_script%'
+            $archiveDirectory: '%app.archive_directory%'
+            $databaseName: '%env(POSTGRES_DB)%'
+            $databaseUser: '%env(POSTGRES_USER)%'
+            $databasePassword: '%env(POSTGRES_PASSWORD)%'

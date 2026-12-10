@@ -11,4 +11,5 @@ enum ImportOperation: string
     case HOURLY_IMPORT = 'hourly_import';
     case DAILY_DERIVATION = 'daily_sub_index_modelling';
     case CITY_AIR_QUALITY_AGGREGATION = 'city_air_quality_aggregation';
+    case ARCHIVING = 'archiving';
 }

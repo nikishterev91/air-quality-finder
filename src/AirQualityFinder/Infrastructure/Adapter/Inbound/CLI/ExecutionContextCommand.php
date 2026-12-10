@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Inbound\CLI;
 
 use App\AirQualityFinder\Application\Contract\Service\AirQualityAggregationCoordinatorInterface;
+use App\AirQualityFinder\Application\Contract\Service\AirQualityArchiveCoordinatorInterface;
 use App\AirQualityFinder\Application\Contract\Service\ApplicationCoordinatorInterface;
 use App\AirQualityFinder\Application\Contract\Service\CoordinatorInterface;
 use App\AirQualityFinder\Application\Contract\Service\MonitorCatalogCoordinatorInterface;
@@ -45,6 +46,7 @@ final class ExecutionContextCommand extends Command
         private readonly MonitorCatalogCoordinatorInterface $monitorCatalogCoordinator,
         private readonly ObservationImportCoordinatorInterface $observationCoordinator,
         private readonly AirQualityAggregationCoordinatorInterface $aggregationCoordinator,
+        private readonly AirQualityArchiveCoordinatorInterface $archiveCoordinator,
         private readonly LoggerInterface $logger,
     ) {
         parent::__construct();
@@ -195,6 +197,7 @@ final class ExecutionContextCommand extends Command
             ImportOperation::DAILY_DERIVATION => $this->observationCoordinator,
             ImportOperation::REFERENCE_SYNC => $this->monitorCatalogCoordinator,
             ImportOperation::CITY_AIR_QUALITY_AGGREGATION => $this->aggregationCoordinator,
+            ImportOperation::ARCHIVING => $this->archiveCoordinator,
         };
     }
 }

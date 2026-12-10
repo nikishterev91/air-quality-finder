@@ -12,7 +12,7 @@ use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\CityNotFoundException;
 use App\AirQualityFinder\Application\Exception\ExecutionRangeException;
 use App\AirQualityFinder\Application\Exception\PollutantNotFoundException;
-use App\AirQualityFinder\Application\Service\Runner\ImportRunner;
+use App\AirQualityFinder\Application\Service\Recorder\ImportProcessRecorder;
 use App\AirQualityFinder\Application\Utilities\Date;
 use App\AirQualityFinder\Domain\Entity\AverageCityAirQuality;
 use App\AirQualityFinder\Domain\Enum\Derivation;
@@ -30,7 +30,7 @@ final readonly class AirQualityAggregator
     private const int MAX_BATCH_SIZE = 1_000;
 
     public function __construct(
-        private ImportRunner $importRunner,
+        private ImportProcessRecorder $recorder,
         private TransactionManagerInterface $transactionManager,
         private MeasurementRepository $measurementRepository,
         private AverageCityAirQualityRepository $airQualityRepository,
@@ -47,7 +47,7 @@ final readonly class AirQualityAggregator
         \DateTimeImmutable $samplingStart,
         \DateTimeImmutable $samplingEnd,
     ): int {
-        $this->importRunner->start(
+        $this->recorder->start(
             $type,
             ImportOperation::CITY_AIR_QUALITY_AGGREGATION,
             TemporalGranularity::DAILY,
@@ -81,13 +81,13 @@ final readonly class AirQualityAggregator
 
             $this->transactionManager->commit();
 
-            $this->importRunner->complete($counter, Date::now());
+            $this->recorder->complete($counter, Date::now());
 
             return $counter;
         } catch (\Exception $exception) {
             $this->transactionManager->rollback();
 
-            $this->importRunner->fail($exception->getMessage(), Date::now());
+            $this->recorder->fail($exception->getMessage(), Date::now());
 
             throw ExecutionRangeException::create(\sprintf('Failed to aggregate air quality measurements for import type "%s" and sampling period "%s" to "%s" ', $type->value, $samplingStart->format('Y-m-d'), $samplingEnd->format('Y-m-d')), previous: $exception);
         }

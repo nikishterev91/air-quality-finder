@@ -14,7 +14,7 @@ use App\AirQualityFinder\Application\DTO\Result\ExistingSamplingPoints;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\ObservationImportException;
-use App\AirQualityFinder\Application\Service\Runner\ImportRunner;
+use App\AirQualityFinder\Application\Service\Recorder\ImportProcessRecorder;
 use App\AirQualityFinder\Application\Utilities\Date;
 use App\AirQualityFinder\Domain\DTO\MeasurementMetadata;
 use App\AirQualityFinder\Domain\Entity\Measurement;
@@ -40,7 +40,7 @@ final readonly class ObservationImporter
     private const int BATCH_SIZE = 1000;
 
     public function __construct(
-        private ImportRunner $importRunner,
+        private ImportProcessRecorder $recorder,
         private MeasurementRepositoryInterface $measurementRepository,
         private TransactionManager $transactionManager,
     ) {
@@ -60,7 +60,7 @@ final readonly class ObservationImporter
         ExistingSamplingPoints $samplingPoints,
         ObservationProviderInterface $provider,
     ): int {
-        $this->importRunner->start(
+        $this->recorder->start(
             $context->type,
             $context->operation,
             $criteria->granularity,
@@ -73,11 +73,11 @@ final readonly class ObservationImporter
 
             $imports = $this->importObservations($pollutants, $samplingPoints, $criteria, $provider);
 
-            $this->importRunner->complete($imports, Date::now());
+            $this->recorder->complete($imports, Date::now());
 
             return $imports;
         } catch (\Exception $exception) {
-            $this->importRunner->fail($exception->getMessage(), Date::now());
+            $this->recorder->fail($exception->getMessage(), Date::now());
 
             throw ObservationImportException::create(\sprintf('Unable to prepare %s observation retrieval (%s) between %s and %s.', $criteria->granularity->name, $criteria->status->name, $criteria->requestedFrom->format('Y-m-d'), $criteria->requestedTo->format('Y-m-d')), $exception);
         }

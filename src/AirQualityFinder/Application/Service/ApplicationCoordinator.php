@@ -11,6 +11,7 @@ use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\DataSourceException;
 use App\AirQualityFinder\Application\Service\Aggregation\AirQualityAggregationCoordinator;
+use App\AirQualityFinder\Application\Service\Archive\AirQualityArchiveCoordinator;
 use App\AirQualityFinder\Application\Service\Import\ObservationImportCoordinator;
 use App\AirQualityFinder\Application\Service\Synchronization\MonitorCatalogCoordinator;
 use App\AirQualityFinder\Domain\Exception\InvalidConcentrationValueException;
@@ -24,6 +25,7 @@ final readonly class ApplicationCoordinator implements ApplicationCoordinatorInt
         private MonitorCatalogCoordinator $monitorCatalogCoordinator,
         private ObservationImportCoordinator $observationImportCoordinator,
         private AirQualityAggregationCoordinator $aggregationCoordinator,
+        private AirQualityArchiveCoordinator $archiveCoordinator,
     ) {
     }
 
@@ -42,10 +44,14 @@ final readonly class ApplicationCoordinator implements ApplicationCoordinatorInt
             return $this->monitorCatalogCoordinator->coordinate($context);
         }
 
+        if ($coordinator instanceof ObservationImportCoordinator) {
+            return $this->observationImportCoordinator->coordinate($context);
+        }
+
         if ($coordinator instanceof AirQualityAggregationCoordinator) {
             return $this->aggregationCoordinator->coordinate($context);
         }
 
-        return $this->observationImportCoordinator->coordinate($context);
+        return $this->archiveCoordinator->coordinate($context);
     }
 }
