@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 170" width="900" height="170" fill="none">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#f5f9fc"/><stop offset="1" stop-color="#dcecf6"/></linearGradient>
+    <linearGradient id="hill" x1="0" y1="35" x2="0" y2="170" gradientUnits="userSpaceOnUse"><stop stop-color="#a9cce5"/><stop offset="1" stop-color="#88b4d2"/></linearGradient>
+    <g id="tree"><path d="M-2 0v-17h4V0z" fill="#3e7994"/><path d="M-15-9c-9-3-7-15 0-19-3-8 4-16 12-15 6-7 17-2 18 7 11 2 14 16 4 22 1 8-8 12-17 9-7 4-16 2-17-4Z" fill="#47839e"/></g>
+    <g id="windows" fill="#b4d2e3" opacity=".55"><path d="M0 0h4v5H0zM9 0h4v5H9zM18 0h4v5h-4zM0 10h4v5H0zM9 10h4v5H9zM18 10h4v5h-4z"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h900v170H0z"/>
+  <path d="M0 75 82 44Q104 35 126 43L225 74 320 45Q339 40 359 47L441 80 555 47Q575 42 591 49L677 70 755 40Q777 31 799 41L900 75V170H0Z" fill="#d5e7f4"/>
+  <path d="M0 65 96 24Q114 16 133 25L283 86Q316 97 350 88L422 77Q440 72 464 81L544 106Q567 112 589 103L714 68Q736 60 758 69L900 110V170H0Z" fill="url(#hill)"/>
+  <path d="M0 118 105 93 198 107 275 92 390 121 487 104 580 120 657 91 745 119 832 98 900 111V170H0Z" fill="#a2c6de"/>
+  <g fill="#76a7c4">
+    <path d="M0 127h31v43H0zM41 118h43v52H41zM91 137h29v33H91zM131 119h48v51h-48zM187 130h29v40h-29zM225 124h48v46h-48zM282 139h37v31h-37zM329 113h51v57h-51zM390 126h34v44h-34zM437 121h53v49h-53zM498 136h36v34h-36zM549 122h44v48h-44zM603 137h27v33h-27zM822 124h40v46h-40zM872 115h28v55h-28z"/>
+    <path d="M52 112h21v6H52zM142 113h24v6h-24zM339 107h30v6h-30zM452 114h22v7h-22zM835 117h12v7h-12z"/>
+  </g>
+  <g opacity=".7"><use href="#windows" x="51" y="126"/><use href="#windows" x="144" y="127"/><use href="#windows" x="236" y="131"/><use href="#windows" x="343" y="122"/><use href="#windows" x="450" y="130"/><use href="#windows" x="560" y="130"/><use href="#windows" x="831" y="132"/></g>
+  <!-- Stylised Bulgarian cathedral, inspired by Sofia's skyline. -->
+  <g fill="#679ab9">
+    <path d="M654 142h28v28h-28zM672 115h34v55h-34zM704 106h75v64h-75zM775 123h30v47h-30zM795 143h22v27h-22z"/>
+    <path d="M678 115V81h22v34zM675 81c0-10 5-16 14-21 9 5 14 11 14 21zM688 52h2v10h-2zM685 55h8v2h-8z"/>
+    <path d="M718 107V92h47v15zM713 93c0-16 12-26 28.5-32 16.5 6 28.5 16 28.5 32zM740.5 51h2v12h-2zM737 55h9v2h-9z"/>
+    <path d="M775 123v-13h26v13zM772 111c0-9 7-16 16-20 9 4 16 11 16 20zM787 85h2v8h-2z"/>
+  </g>
+  <g fill="#467d9e" opacity=".85"><path d="M682 88h4v13h-4zM692 88h4v13h-4zM726 99h5v12h-5zM739 99h5v12h-5zM752 99h5v12h-5zM780 117h4v10h-4zM791 117h4v10h-4z"/><path d="M682 156v-14a5 5 0 0 1 10 0v14zM717 160v-17a7 7 0 0 1 14 0v17zM736 160v-17a7 7 0 0 1 14 0v17zM755 160v-17a7 7 0 0 1 14 0v17z"/></g>
+  <path d="M0 156q22-23 45-7 25-16 55 0 32-19 63-4 30-20 57 5 26-18 50-1 35-20 69-2 30-16 59 3 35-23 67-6 28-14 56 7 35-20 66-4 30-18 62 4 31-20 62-2 33-14 59 6 30-19 60-1 35-22 70-2v18H0Z" fill="#568eaa"/>
+  <g><use href="#tree" transform="translate(13 174) scale(.9)"/><use href="#tree" transform="translate(51 174) scale(.72)"/><use href="#tree" transform="translate(83 173) scale(1.05)"/><use href="#tree" transform="translate(126 175) scale(.75)"/><use href="#tree" transform="translate(204 173) scale(.88)"/><use href="#tree" transform="translate(245 176) scale(.65)"/><use href="#tree" transform="translate(308 173) scale(.96)"/><use href="#tree" transform="translate(349 176) scale(.68)"/><use href="#tree" transform="translate(405 174) scale(.83)"/><use href="#tree" transform="translate(463 173) scale(1.1)"/><use href="#tree" transform="translate(514 175) scale(.78)"/><use href="#tree" transform="translate(557 174) scale(.82)"/><use href="#tree" transform="translate(611 174) scale(1.05)"/><use href="#tree" transform="translate(652 175) scale(.7)"/><use href="#tree" transform="translate(807 175) scale(.86)"/><use href="#tree" transform="translate(849 172) scale(1.12)"/><use href="#tree" transform="translate(891 175) scale(.88)"/></g>
+  <path d="M0 165h900v5H0z" fill="#47839e"/>
+</svg>

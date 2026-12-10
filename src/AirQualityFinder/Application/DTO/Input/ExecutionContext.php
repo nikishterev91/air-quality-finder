@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\AirQualityFinder\Application\DTO\Input;
+
+use App\AirQualityFinder\Application\Exception\RequestedDateNotDefinedException;
+use App\AirQualityFinder\Domain\Enum\ImportOperation;
+use App\AirQualityFinder\Domain\Enum\ImportType;
+
+final class ExecutionContext
+{
+    private ?\DateTimeImmutable $requestedFrom;
+
+    private ?\DateTimeImmutable $requestedTo;
+
+    private function __construct(
+        public ImportType $type,
+        public ImportOperation $operation,
+        ?\DateTimeImmutable $requestedFrom,
+        ?\DateTimeImmutable $requestedTo,
+    ) {
+        $this->requestedFrom = $requestedFrom;
+        $this->requestedTo = $requestedTo;
+    }
+
+    public static function create(
+        ImportType $type,
+        ImportOperation $operation,
+        ?\DateTimeImmutable $requestedFrom,
+        ?\DateTimeImmutable $requestedTo,
+    ): self {
+        return new self($type, $operation, $requestedFrom, $requestedTo);
+    }
+
+    /**
+     * @throws RequestedDateNotDefinedException
+     */
+    public function getPeriodStart(): \DateTimeImmutable
+    {
+        if (null === $this->requestedFrom) {
+            throw RequestedDateNotDefinedException::create('Cannot retrieve the requested start date during observation importing because it has not been specified. Check import type and import operation in the execution context');
+        }
+
+        return $this->requestedFrom;
+    }
+
+    /**
+     * @throws RequestedDateNotDefinedException
+     */
+    public function getPeriodEnd(): \DateTimeImmutable
+    {
+        if (null === $this->requestedTo) {
+            throw RequestedDateNotDefinedException::create('Cannot retrieve the requested end date during observation importing because it has not been specified. Check import type and import operation in the execution context');
+        }
+
+        return $this->requestedTo;
+    }
+}

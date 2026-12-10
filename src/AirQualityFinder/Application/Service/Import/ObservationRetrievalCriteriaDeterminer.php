@@ -1,0 +1,100 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\AirQualityFinder\Application\Service\Import;
+
+use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
+use App\AirQualityFinder\Application\DTO\Input\ObservationRetrievalCriteria;
+use App\AirQualityFinder\Application\DTO\Result\ExistingPollutants;
+use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
+use App\AirQualityFinder\Application\Exception\ExecutionRangeException;
+use App\AirQualityFinder\Application\Exception\ObservationImportPrerequisitesException;
+use App\AirQualityFinder\Application\Exception\ObservationRetrievalCriteriaException;
+use App\AirQualityFinder\Application\Exception\RequestedDateNotDefinedException;
+use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeProvider;
+use App\AirQualityFinder\Domain\Enum\Derivation;
+use App\AirQualityFinder\Domain\Enum\ImportOperation;
+use App\AirQualityFinder\Domain\Enum\ImportType;
+use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
+use App\AirQualityFinder\Domain\Enum\ValidityStatus;
+
+/**
+ * @phpstan-type RetrievalPeriod array{
+ *      0: \DateTimeImmutable,
+ *      1: \DateTimeImmutable
+ *  }
+ */
+final readonly class ObservationRetrievalCriteriaDeterminer
+{
+    public function __construct(
+        private ExecutionRangeProvider $rangeProvider,
+    ) {
+    }
+
+    /**
+     * @throws ObservationImportPrerequisitesException
+     * @throws RequestedDateNotDefinedException
+     * @throws ObservationRetrievalCriteriaException
+     * @throws ExecutionRangeException
+     */
+    public function determineRetrievalCriteria(
+        ExecutionContext $context,
+        ExistingPollutants $pollutants,
+        SamplingPointReferences $references,
+    ): ObservationRetrievalCriteria {
+        $cityNames = $references->getUniqueCityNames();
+        $samplingPointIdentifiers = $references->getSamplingPointExternalIds();
+        $pollutantIdentifiers = $pollutants->getExternalIds();
+
+        if ([] === $cityNames || [] === $samplingPointIdentifiers || [] === $pollutantIdentifiers) {
+            throw ObservationImportPrerequisitesException::create('Cannot determine import retrieval criteria because sampling point or pollutant reference data is missing.');
+        }
+
+        [$from, $to] = $this->rangeProvider->provideSamplingPeriod($context);
+
+        return ObservationRetrievalCriteria::create(
+            cityNames: $cityNames,
+            samplingPointIdentifiers: $samplingPointIdentifiers,
+            pollutantIdentifiers: $pollutantIdentifiers,
+            granularity: $this->determineTemporalGranularity($context->operation),
+            status: $this->determineValidityStatus($context->type, $context->operation),
+            derivation: $this->determineDerivation($context->operation),
+            requestedFrom: $from,
+            requestedTo: $to
+        );
+    }
+
+    private function determineValidityStatus(ImportType $type, ImportOperation $operation): ValidityStatus
+    {
+        if (ImportType::HISTORICAL_BACKFILL === $type && ImportOperation::DAILY_IMPORT === $operation) {
+            return ValidityStatus::VALIDATED;
+        }
+
+        return ValidityStatus::PRELIMINARY_UP_TO_DATE;
+    }
+
+    /**
+     * @throws ObservationRetrievalCriteriaException
+     */
+    private function determineTemporalGranularity(ImportOperation $operation): TemporalGranularity
+    {
+        return match ($operation) {
+            ImportOperation::DAILY_IMPORT, ImportOperation::DAILY_DERIVATION => TemporalGranularity::DAILY,
+            ImportOperation::HOURLY_IMPORT => TemporalGranularity::HOURLY,
+            default => throw ObservationRetrievalCriteriaException::create(\sprintf('Cannot determine temporal granularity for import operation "%s".', $operation->value)),
+        };
+    }
+
+    /**
+     * @throws ObservationRetrievalCriteriaException
+     */
+    private function determineDerivation(ImportOperation $operation): Derivation
+    {
+        return match ($operation) {
+            ImportOperation::DAILY_IMPORT, ImportOperation::HOURLY_IMPORT => Derivation::REPORTED,
+            ImportOperation::DAILY_DERIVATION => Derivation::MODELLED,
+            default => throw ObservationRetrievalCriteriaException::create(\sprintf('Cannot determine derivation for import operation "%s".', $operation->value)),
+        };
+    }
+}

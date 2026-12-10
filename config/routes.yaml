@@ -1,0 +1,6 @@
+controllers:
+    resource:
+        path: ../src/AirQualityFinder/Infrastructure/Adapter/Inbound/Http/
+        namespace: App\AirQualityFinder\Infrastructure\Adapter\Inbound\Http
+    type: attribute
+

@@ -1,0 +1,109 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+<main class="air-app" data-search-url="{{ path('air_quality_search') }}">
+    <header class="hero">
+        <div class="hero-content">
+            <div class="brand">
+                <svg class="brand-icon" viewBox="0 0 52 52" fill="none" aria-hidden="true">
+                    <path d="M26 40C17 17 35 6 49 5c0 20-10 33-23 35Z" fill="#4ba98b"/>
+                    <path d="M22 40C9 39 3 29 3 19c13 1 22 8 19 21Z" fill="#6abb9d"/>
+                    <path d="M23 47c1-14 8-24 16-32M23 42c-3-7-7-11-12-15" stroke="#f3faf6" stroke-width="2" stroke-linecap="round"/>
+                    <path d="M23 47v-6" stroke="#4ba98b" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h1>Clean Air Finder</h1>
+                    <p>Find the Bulgarian city with the cleanest air for your period</p>
+                </div>
+            </div>
+            <div class="info">
+                <button class="info-button" type="button" aria-label="Information about data quality" aria-describedby="data-tooltip" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v5"/><circle cx="12" cy="7.6" r=".8" fill="currentColor" stroke="none"/></svg>
+                </button>
+                <div class="tooltip"
+                     id="data-tooltip"
+                     role="tooltip">Air quality calculations follow the European Environment Agency's assessment methodology,
+                                    informed by World Health Organization air quality guidelines.
+                                    The Average Air Quality Index reflects long-term health risk,
+                                    using fine particulate matter (PM2.5) as its reference pollutant.
+                                    Concentration measurements are expressed in micrograms per cubic metre (µg/m³).
+                                    Data for the last 12 months is validated but not yet formally confirmed.
+                </div>
+            </div>
+        </div>
+        <img class="skyline" src="{{ asset('images/clean-air-skyline.svg') }}" alt="" width="900" height="170">
+    </header>
+
+    <section class="search-panel" aria-label="Search by date range">
+        <form class="search-form" id="search-form" method="get" action="{{ path('air_quality_search') }}">
+            <div class="field">
+                <label for="from-date">From</label>
+                <input type="date" id="from-date" name="from_date" value="{{ from_date|default('') }}" required>
+            </div>
+            <div class="field">
+                <label for="to-date">To</label>
+                <input type="date" id="to-date" name="to_date" value="{{ to_date|default('') }}" required>
+            </div>
+            <button type="submit" class="find-button" id="find-button">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg>
+                <span class="spinner" aria-hidden="true" hidden></span>
+                <span id="button-label">Find</span>
+            </button>
+        </form>
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+    </section>
+
+    <section class="results-panel" aria-label="Air quality search results" id="results-panel" aria-busy="false">
+        <div class="results-content" aria-live="polite" aria-atomic="true" id="results-content">
+            <div class="empty-state" id="empty-state">
+                <svg class="wind-icon" viewBox="0 0 88 72" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" aria-hidden="true"><path d="M12 24h34a10 10 0 1 0-9-14M4 37h66a10 10 0 1 0-9-14M14 50h32a10 10 0 1 1-9 14"/></svg>
+                <h2 id="empty-title">Search for a period</h2>
+                <p id="empty-description">Select a date range to find which Bulgarian city has the cleanest air.</p>
+            </div>
+            <div class="result" id="result" hidden>
+                <div class="result-heading">
+                    <span class="success-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4.5 4.5L19 7"/></svg></span>
+                    <div><h2 id="city-name"></h2><p>has the cleanest air for the selected period.</p></div>
+                </div>
+                <div class="metrics">
+                    <div class="metric">
+                        <h3>Average Air Quality</h3>
+                        <div class="aqi-badge" id="aqi-badge">
+                            <strong id="aqi-category"></strong>
+                            <span id="aqi-value"></span>
+                        </div>
+                    </div>
+                    <div class="metric pollutant">
+                        <h3>Dominant Pollutant</h3>
+                        <div class="pollutant-name">
+                            <strong id="pollutant-name"></strong>
+                            <span id="pollutant-abbreviation"></span>
+                        </div>
+                        <span id="pollutant-value"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="legend">
+            <h3>Air Quality Categories</h3>
+            <ul class="legend-list">
+                <li><span class="dot good"></span>Good</li>
+                <li><span class="dot fair"></span>Fair</li>
+                <li><span class="dot moderate"></span>Moderate</li>
+                <li><span class="dot poor"></span>Poor</li>
+                <li><span class="dot very-poor"></span>Very Poor</li>
+                <li><span class="dot extremely-poor"></span>Extremely Poor</li>
+            </ul>
+        </div>
+    </section>
+
+    <footer class="source-footer">
+        <svg class="eu-flag" viewBox="0 0 48 32" aria-hidden="true">
+            <rect width="48" height="32" rx="1" fill="#164194"/>
+            <defs><path id="eu-star" d="M0-1.6 .37-.51 1.52-.49 .6.2 .94 1.3 0 .66-.94 1.3-.6.2-1.52-.49-.37-.51Z" fill="#ffdf45"/></defs>
+            <g transform="translate(24 16)"><use href="#eu-star" y="-9"/><use href="#eu-star" x="4.5" y="-7.79"/><use href="#eu-star" x="7.79" y="-4.5"/><use href="#eu-star" x="9"/><use href="#eu-star" x="7.79" y="4.5"/><use href="#eu-star" x="4.5" y="7.79"/><use href="#eu-star" y="9"/><use href="#eu-star" x="-4.5" y="7.79"/><use href="#eu-star" x="-7.79" y="4.5"/><use href="#eu-star" x="-9"/><use href="#eu-star" x="-7.79" y="-4.5"/><use href="#eu-star" x="-4.5" y="-7.79"/></g>
+        </svg>
+        <p>Air quality data provided by the <a href="https://www.eea.europa.eu/" target="_blank" rel="noopener noreferrer">European Environment Agency</a></p>
+    </footer>
+</main>
+{% endblock %}
