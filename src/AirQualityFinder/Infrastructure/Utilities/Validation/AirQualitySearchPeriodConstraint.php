@@ -15,6 +15,7 @@ use Symfony\Component\Validator\Context\ExecutionContextInterface;
 /**
  * @phpstan-import-type AirQualitySearchData from AirQualityValidator
  */
+#[\Attribute]
 final class AirQualitySearchPeriodConstraint extends Compound
 {
     /**
@@ -33,7 +34,6 @@ final class AirQualitySearchPeriodConstraint extends Compound
              */
             new Assert\Callback(static function (array $value, ExecutionContextInterface $context): void {
                 /** @var AirQualitySearchData $value */
-
                 $searchStart = DateConverter::fromString($value['from_date'], 'UTC');
                 $searchEnd = DateConverter::fromString($value['to_date'], 'UTC');
 

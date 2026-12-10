@@ -4,25 +4,21 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Service\Aggregation;
 
-use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\TransactionManagerInterface;
 use App\AirQualityFinder\Application\DTO\Result\DailyDominantPollutantConcentration;
 use App\AirQualityFinder\Application\DTO\Result\ExistingCities;
 use App\AirQualityFinder\Application\DTO\Result\ExistingPollutants;
-use App\AirQualityFinder\Application\Exception\AirQualityAggregationException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\CityNotFoundException;
+use App\AirQualityFinder\Application\Exception\ExecutionRangeException;
 use App\AirQualityFinder\Application\Exception\PollutantNotFoundException;
+use App\AirQualityFinder\Application\Service\Runner\ImportRunner;
 use App\AirQualityFinder\Application\Utilities\Date;
-use App\AirQualityFinder\Domain\DTO\ImportRunMetadata;
 use App\AirQualityFinder\Domain\Entity\AverageCityAirQuality;
-use App\AirQualityFinder\Domain\Entity\ImportRun;
 use App\AirQualityFinder\Domain\Enum\Derivation;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Enum\ImportType;
 use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
-use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
-use App\AirQualityFinder\Domain\Exception\UnsupportedMeasurementUnitException;
 use App\AirQualityFinder\Domain\Service\QualitativeCategoryClassifier;
 use App\AirQualityFinder\Domain\ValueObject\Concentration;
 use App\AirQualityFinder\Domain\ValueObject\Source;
@@ -34,7 +30,7 @@ final readonly class AirQualityAggregator
     private const int MAX_BATCH_SIZE = 1_000;
 
     public function __construct(
-        private FlusherInterface $flusher,
+        private ImportRunner $importRunner,
         private TransactionManagerInterface $transactionManager,
         private MeasurementRepository $measurementRepository,
         private AverageCityAirQualityRepository $airQualityRepository,
@@ -51,12 +47,18 @@ final readonly class AirQualityAggregator
         \DateTimeImmutable $samplingStart,
         \DateTimeImmutable $samplingEnd,
     ): int {
-        $importRun = $this->startImportRun($type, $samplingStart, $samplingEnd);
-
-        $this->transactionManager->begin();
+        $this->importRunner->start(
+            $type,
+            ImportOperation::CITY_AIR_QUALITY_AGGREGATION,
+            TemporalGranularity::DAILY,
+            $samplingStart,
+            $samplingEnd
+        );
 
         $airQualityAverages = [];
         $counter = 0;
+
+        $this->transactionManager->begin();
 
         try {
             foreach ($this->measurementRepository->iterateDailyDominantPollutantConcentrations(
@@ -79,46 +81,16 @@ final readonly class AirQualityAggregator
 
             $this->transactionManager->commit();
 
-            $importRun->complete($counter, Date::now());
-
-            $this->flusher->flush();
+            $this->importRunner->complete($counter, Date::now());
 
             return $counter;
         } catch (\Exception $exception) {
             $this->transactionManager->rollback();
 
-            $importRun->fail($exception->getMessage(), Date::now());
+            $this->importRunner->fail($exception->getMessage(), Date::now());
 
-            $this->flusher->flush();
-
-            throw AirQualityAggregationException::create(\sprintf('Failed to aggregate air quality measurements for import type "%s" and sampling period "%s" to "%s" ', $type->value, $samplingStart->format('Y-m-d'), $samplingEnd->format('Y-m-d')), previous: $exception);
+            throw ExecutionRangeException::create(\sprintf('Failed to aggregate air quality measurements for import type "%s" and sampling period "%s" to "%s" ', $type->value, $samplingStart->format('Y-m-d'), $samplingEnd->format('Y-m-d')), previous: $exception);
         }
-    }
-
-    /**
-     * @throws ApplicationException
-     * @throws UnsupportedMeasurementUnitException
-     * @throws UnclassifiedMeasurementException
-     */
-    private function startImportRun(
-        ImportType $type,
-        \DateTimeImmutable $samplingStart,
-        \DateTimeImmutable $samplingEnd,
-    ): ImportRun {
-        $metadata = ImportRunMetadata::create(
-            type: $type,
-            operation: ImportOperation::CITY_AIR_QUALITY_AGGREGATION,
-            requestedFrom: $samplingStart,
-            requestedTo: $samplingEnd,
-            granularity: TemporalGranularity::DAILY,
-        );
-
-        $importRun = ImportRun::start($metadata);
-
-        $this->flusher->persist($importRun);
-        $this->flusher->flush();
-
-        return $importRun;
     }
 
     /**

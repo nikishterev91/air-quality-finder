@@ -56,7 +56,8 @@ final class AirQualityController extends AbstractController
                 Response::HTTP_BAD_REQUEST
             );
         } catch (\Exception $exception) {
-            $this->logger->error('Air quality search failed.', ['exception' => $exception,]);
+            $this->logger->error('Air quality search failed.', ['exception' => $exception]);
+
             return $this->json(
                 [
                     'success' => false,

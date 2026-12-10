@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Service\Synchronization;
 
-use App\AirQualityFinder\Application\Contract\Adapter\CityRepositoryInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\City\CityCatalogItems;
 use App\AirQualityFinder\Application\DTO\Result\CitySynchronizationResult;
+use App\AirQualityFinder\Application\DTO\Result\ExistingCities;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Domain\Entity\City;
 
 final readonly class CitySynchronizer
 {
     public function __construct(
-        private CityRepositoryInterface $cityRepository,
         private FlusherInterface $flusher,
     ) {
     }
@@ -22,9 +21,8 @@ final readonly class CitySynchronizer
     /**
      * @throws ApplicationException
      */
-    public function synchronize(CityCatalogItems $catalog): CitySynchronizationResult
+    public function synchronize(ExistingCities $existingCities, CityCatalogItems $catalog): CitySynchronizationResult
     {
-        $existingCities = $this->cityRepository->fetchAll();
         $citiesByName = $existingCities->byName;
 
         $createdCount = 0;

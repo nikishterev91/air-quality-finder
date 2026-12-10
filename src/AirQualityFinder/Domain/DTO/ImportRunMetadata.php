@@ -22,9 +22,9 @@ final readonly class ImportRunMetadata
     public static function create(
         ImportType $type,
         ImportOperation $operation,
-        ?\DateTimeImmutable $requestedFrom = null,
-        ?\DateTimeImmutable $requestedTo = null,
-        ?TemporalGranularity $granularity = null,
+        ?\DateTimeImmutable $requestedFrom,
+        ?\DateTimeImmutable $requestedTo,
+        ?TemporalGranularity $granularity,
     ): self {
         return new self($type, $operation, $granularity, $requestedFrom, $requestedTo);
     }

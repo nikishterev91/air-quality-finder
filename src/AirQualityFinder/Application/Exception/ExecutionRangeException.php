@@ -4,6 +4,6 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Exception;
 
-final class AirQualityAggregationException extends ApplicationException
+final class ExecutionRangeException extends ApplicationException
 {
 }

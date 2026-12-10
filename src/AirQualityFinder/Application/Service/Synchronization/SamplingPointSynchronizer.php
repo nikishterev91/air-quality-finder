@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Application\Service\Synchronization;
 
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
-use App\AirQualityFinder\Application\Contract\Adapter\SamplingPointRepositoryInterface;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\SamplingPoint\SamplingPointCatalogItems;
 use App\AirQualityFinder\Application\DTO\Result\CitySynchronizationResult;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
@@ -15,20 +14,21 @@ use App\AirQualityFinder\Domain\Entity\SamplingPoint;
 final readonly class SamplingPointSynchronizer
 {
     public function __construct(
-        private SamplingPointRepositoryInterface $samplingPointRepository,
         private FlusherInterface $flusher,
     ) {
     }
 
     /**
+     * @param list<non-empty-string> $externalIds
+     *
      * @throws ApplicationException
      */
-    public function synchronize(SamplingPointCatalogItems $catalog, CitySynchronizationResult $result): int
-    {
-        $existingExternalIds = \array_fill_keys(
-            $this->samplingPointRepository->findAllExternalIds(),
-            true
-        );
+    public function synchronize(
+        SamplingPointCatalogItems $catalog,
+        CitySynchronizationResult $result,
+        array $externalIds,
+    ): int {
+        $existingExternalIds = \array_fill_keys($externalIds, true);
 
         $createdCount = 0;
 
@@ -45,6 +45,7 @@ final readonly class SamplingPointSynchronizer
             $samplingPoint = SamplingPoint::create($item->externalId);
 
             $city->addSamplingPoint($samplingPoint);
+
             $this->flusher->persist($samplingPoint);
 
             $existingExternalIds[$item->externalId] = true;

@@ -9,13 +9,14 @@ use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
 /**
  * @phpstan-type CleanestCityData array{
  *     success: true,
- *     city: non-empty-string,
- *     category: non-empty-string,
+ *     city: string,
+ *     category: string,
  *     averageAqi: float,
  *     dominantPollutant: array{
- *         name: non-empty-string,
+ *         name: string,
+ *         abbreviation: value-of<PollutantAbbreviation>,
  *         value: float,
- *         unit: non-empty-string
+ *         unit: string
  *     }
  * }
  */

@@ -8,7 +8,7 @@ use App\AirQualityFinder\Application\Exception\RequestedDateNotDefinedException;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Enum\ImportType;
 
-final readonly class ExecutionContext
+final class ExecutionContext
 {
     private ?\DateTimeImmutable $requestedFrom;
 

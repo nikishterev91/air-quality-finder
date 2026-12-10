@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Service\Import;
 
-use App\AirQualityFinder\Application\Contract\Adapter\ImportRunRepositoryInterface;
 use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\DTO\Input\ObservationRetrievalCriteria;
 use App\AirQualityFinder\Application\DTO\Result\ExistingPollutants;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
-use App\AirQualityFinder\Application\Exception\DatabaseAccessRepositoryException;
+use App\AirQualityFinder\Application\Exception\ExecutionRangeException;
 use App\AirQualityFinder\Application\Exception\ObservationImportPrerequisitesException;
 use App\AirQualityFinder\Application\Exception\ObservationRetrievalCriteriaException;
 use App\AirQualityFinder\Application\Exception\RequestedDateNotDefinedException;
-use App\AirQualityFinder\Application\Utilities\Date;
+use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeProvider;
 use App\AirQualityFinder\Domain\Enum\Derivation;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
-use App\AirQualityFinder\Domain\Enum\ImportStatus;
 use App\AirQualityFinder\Domain\Enum\ImportType;
 use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
 use App\AirQualityFinder\Domain\Enum\ValidityStatus;
@@ -30,15 +28,15 @@ use App\AirQualityFinder\Domain\Enum\ValidityStatus;
 final readonly class ObservationRetrievalCriteriaDeterminer
 {
     public function __construct(
-        private ImportRunRepositoryInterface $importRunRepository,
+        private ExecutionRangeProvider $rangeProvider,
     ) {
     }
 
     /**
      * @throws ObservationImportPrerequisitesException
-     * @throws DatabaseAccessRepositoryException
      * @throws RequestedDateNotDefinedException
      * @throws ObservationRetrievalCriteriaException
+     * @throws ExecutionRangeException
      */
     public function determineRetrievalCriteria(
         ExecutionContext $context,
@@ -53,7 +51,7 @@ final readonly class ObservationRetrievalCriteriaDeterminer
             throw ObservationImportPrerequisitesException::create('Cannot determine import retrieval criteria because sampling point or pollutant reference data is missing.');
         }
 
-        [$from, $to] = $this->determineRetrievalPeriod($context);
+        [$from, $to] = $this->rangeProvider->provideSamplingPeriod($context);
 
         return ObservationRetrievalCriteria::create(
             cityNames: $cityNames,
@@ -65,32 +63,6 @@ final readonly class ObservationRetrievalCriteriaDeterminer
             requestedFrom: $from,
             requestedTo: $to
         );
-    }
-
-    /**
-     * @return RetrievalPeriod
-     *
-     * @throws DatabaseAccessRepositoryException
-     * @throws ObservationImportPrerequisitesException
-     * @throws RequestedDateNotDefinedException
-     */
-    private function determineRetrievalPeriod(ExecutionContext $importRequest): array
-    {
-        if (ImportType::HISTORICAL_BACKFILL === $importRequest->type) {
-            return [$importRequest->getPeriodStart(), $importRequest->getPeriodEnd()];
-        }
-
-        $latestDate = $this->importRunRepository->findLatestByCriteria(
-            ImportOperation::HOURLY_IMPORT,
-            ImportStatus::COMPLETED
-        );
-
-        if (null === $latestDate) {
-            throw ObservationImportPrerequisitesException::create('Cannot determine the observation retrieval period because no completed hourly import was found.');
-        }
-
-        // Prevent overlapping
-        return [Date::addHour($latestDate), Date::now()];
     }
 
     private function determineValidityStatus(ImportType $type, ImportOperation $operation): ValidityStatus
