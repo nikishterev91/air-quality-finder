@@ -13,13 +13,6 @@ use App\AirQualityFinder\Domain\Entity\Measurement;
 interface MeasurementRepositoryInterface
 {
     /**
-     * @param list<Measurement> $measurements
-     *
-     * @throws DatabaseAccessRepositoryException
-     */
-    public function save(array $measurements): void;
-
-    /**
      * @return \Generator<int, Observation>
      *
      * @throws DatabaseAccessRepositoryException
@@ -35,4 +28,16 @@ interface MeasurementRepositoryInterface
         \DateTimeImmutable $samplingStart,
         \DateTimeImmutable $samplingEnd,
     ): \Generator;
+
+    /**
+     * @param list<Measurement> $measurements
+     *
+     * @throws DatabaseAccessRepositoryException
+     */
+    public function save(array $measurements): void;
+
+    /**
+     * @throws DatabaseAccessRepositoryException
+     */
+    public function delete(int $archivedCount, \DateTimeImmutable $cutoff): int;
 }

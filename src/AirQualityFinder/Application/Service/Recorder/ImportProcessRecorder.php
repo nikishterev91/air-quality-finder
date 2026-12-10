@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace App\AirQualityFinder\Application\Service\Runner;
+namespace App\AirQualityFinder\Application\Service\Recorder;
 
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
@@ -14,7 +14,7 @@ use App\AirQualityFinder\Domain\Enum\ImportType;
 use App\AirQualityFinder\Domain\Enum\TemporalGranularity;
 use App\AirQualityFinder\Domain\Exception\InvalidImportRunStateException;
 
-final class ImportRunner
+final class ImportProcessRecorder
 {
     private ?ImportRun $importRun = null;
 
