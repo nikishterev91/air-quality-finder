@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\Service\Import;
 
-use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
 use App\AirQualityFinder\Application\Contract\Adapter\MeasurementRepositoryInterface;
 use App\AirQualityFinder\Application\Contract\Service\ObservationProviderInterface;
 use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
@@ -15,13 +14,14 @@ use App\AirQualityFinder\Application\DTO\Result\ExistingSamplingPoints;
 use App\AirQualityFinder\Application\DTO\Result\SamplingPointReferences;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\ObservationImportException;
+use App\AirQualityFinder\Application\Service\Runner\ImportRunner;
 use App\AirQualityFinder\Application\Utilities\Date;
-use App\AirQualityFinder\Domain\DTO\ImportRunMetadata;
 use App\AirQualityFinder\Domain\DTO\MeasurementMetadata;
-use App\AirQualityFinder\Domain\Entity\ImportRun;
 use App\AirQualityFinder\Domain\Entity\Measurement;
 use App\AirQualityFinder\Domain\Entity\Pollutant;
 use App\AirQualityFinder\Domain\Entity\SamplingPoint;
+use App\AirQualityFinder\Domain\Exception\InvalidConcentrationValueException;
+use App\AirQualityFinder\Domain\Exception\InvalidImportRunStateException;
 use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
 use App\AirQualityFinder\Domain\Exception\UnsupportedMeasurementUnitException;
 use App\AirQualityFinder\Domain\Service\QualitativeCategoryClassifier;
@@ -40,14 +40,16 @@ final readonly class ObservationImporter
     private const int BATCH_SIZE = 1000;
 
     public function __construct(
+        private ImportRunner $importRunner,
         private MeasurementRepositoryInterface $measurementRepository,
-        private FlusherInterface $flusher,
         private TransactionManager $transactionManager,
     ) {
     }
 
     /**
      * @throws ApplicationException
+     * @throws InvalidImportRunStateException
+     * @throws InvalidConcentrationValueException
      * @throws UnsupportedMeasurementUnitException
      * @throws UnclassifiedMeasurementException
      */
@@ -58,50 +60,27 @@ final readonly class ObservationImporter
         ExistingSamplingPoints $samplingPoints,
         ObservationProviderInterface $provider,
     ): int {
-        $importRun = $this->startImportRun($context, $criteria);
+        $this->importRunner->start(
+            $context->type,
+            $context->operation,
+            $criteria->granularity,
+            $criteria->requestedFrom,
+            $criteria->requestedTo
+        );
 
         try {
             $provider->prepare($criteria);
 
             $imports = $this->importObservations($pollutants, $samplingPoints, $criteria, $provider);
 
-            $importRun->complete($imports, Date::now());
-
-            $this->flusher->flush();
+            $this->importRunner->complete($imports, Date::now());
 
             return $imports;
         } catch (\Exception $exception) {
-            $importRun->fail($exception->getMessage(), Date::now());
-
-            $this->flusher->flush();
+            $this->importRunner->fail($exception->getMessage(), Date::now());
 
             throw ObservationImportException::create(\sprintf('Unable to prepare %s observation retrieval (%s) between %s and %s.', $criteria->granularity->name, $criteria->status->name, $criteria->requestedFrom->format('Y-m-d'), $criteria->requestedTo->format('Y-m-d')), $exception);
         }
-    }
-
-    /**
-     * @throws ApplicationException
-     * @throws UnsupportedMeasurementUnitException
-     * @throws UnclassifiedMeasurementException
-     */
-    private function startImportRun(
-        ExecutionContext $context,
-        ObservationRetrievalCriteria $criteria,
-    ): ImportRun {
-        $metadata = ImportRunMetadata::create(
-            type: $context->type,
-            operation: $context->operation,
-            requestedFrom: $criteria->requestedFrom,
-            requestedTo: $criteria->requestedTo,
-            granularity: $criteria->granularity,
-        );
-
-        $importRun = ImportRun::start($metadata);
-
-        $this->flusher->persist($importRun);
-        $this->flusher->flush();
-
-        return $importRun;
     }
 
     /**
@@ -115,10 +94,10 @@ final readonly class ObservationImporter
         ObservationRetrievalCriteria $criteria,
         ObservationProviderInterface $provider,
     ): int {
-        $this->transactionManager->begin();
-
         $measurements = [];
         $counter = 0;
+
+        $this->transactionManager->begin();
 
         try {
             foreach ($provider->provide() as $observation) {

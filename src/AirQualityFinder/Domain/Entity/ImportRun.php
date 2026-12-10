@@ -56,9 +56,6 @@ final class ImportRun
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $errorMessage = null;
 
-    /**
-     * @throws InvalidImportRunStateException
-     */
     private function __construct(
         ImportType $type,
         ImportOperation $operation,
@@ -79,9 +76,6 @@ final class ImportRun
         $this->requestedTo = $requestedTo;
     }
 
-    /**
-     * @throws InvalidImportRunStateException
-     */
     public static function start(ImportRunMetadata $metadata): self
     {
         return new self(

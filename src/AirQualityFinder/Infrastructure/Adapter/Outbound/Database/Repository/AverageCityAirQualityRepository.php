@@ -5,12 +5,26 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Repository;
 
 use App\AirQualityFinder\Application\Contract\Adapter\AverageCityAirQualityRepositoryInterface;
+use App\AirQualityFinder\Application\DTO\Payload\AirQualityPeriod;
+use App\AirQualityFinder\Application\DTO\Result\CleanestCity;
 use App\AirQualityFinder\Application\Exception\DatabaseAccessRepositoryException;
 use App\AirQualityFinder\Domain\Entity\AverageCityAirQuality;
+use App\AirQualityFinder\Domain\Enum\PollutantAbbreviation;
+use App\AirQualityFinder\Infrastructure\Adapter\Outbound\Database\Mapper\AirQualityRepositoryMapper;
 use Doctrine\DBAL\Connection;
 use Doctrine\DBAL\Exception;
 use Doctrine\DBAL\Types\Types;
 
+/**
+ * @phpstan-type CleanestCityData array{
+ *      city_name: non-empty-string,
+ *      qualitative_category: non-empty-string,
+ *      average_sub_index: numeric-string,
+ *      dominant_pollutant_abbreviation: value-of<PollutantAbbreviation>,
+ *      average_concentration: numeric-string,
+ *      concentration_unit: non-empty-string
+ *  }
+ */
 final readonly class AverageCityAirQualityRepository implements AverageCityAirQualityRepositoryInterface
 {
     private const int MAX_BATCH_SIZE = 4_000;
@@ -21,25 +35,108 @@ final readonly class AverageCityAirQualityRepository implements AverageCityAirQu
     }
 
     /**
-     * @param list<AverageCityAirQuality> $averageAirQualityData
+     * @throws DatabaseAccessRepositoryException
+     */
+    public function findCleanestCity(AirQualityPeriod $period): CleanestCity
+    {
+        try {
+            /** @var CleanestCityData|false $result */
+            $result = $this->connection->fetchAssociative(
+                <<<'SQL'
+                WITH city_pollutant_period AS (
+                    SELECT
+                        c.id AS city_id,
+                        c.name AS city_name,
+                        p.abbreviation AS dominant_pollutant_abbreviation,
+                        AVG(caqa.category_sub_index) AS average_sub_index,
+                        AVG(caqa.average_concentration_value) AS average_concentration,
+                        MAX(caqa.category_name) AS qualitative_category,
+                        MAX(caqa.average_concentration_unit) AS concentration_unit
+                    FROM city_air_quality_averages caqa
+                    INNER JOIN cities c
+                        ON caqa.city_id = c.id
+                    INNER JOIN pollutants p
+                        ON caqa.dominant_pollutant_id = p.id
+                    WHERE caqa.measured_at >= :from
+                        AND caqa.measured_at <= :to
+                    GROUP BY
+                        c.id,
+                        c.name,
+                        p.id,
+                        p.abbreviation
+                ),
+                ranked AS (
+                    SELECT
+                        *,
+                        ROW_NUMBER() OVER (
+                            ORDER BY
+                                average_sub_index ASC,
+                                CASE dominant_pollutant_abbreviation
+                                    WHEN :pm25 THEN 1
+                                    WHEN :no2 THEN 2
+                                    WHEN :o3 THEN 3
+                                    ELSE 4
+                                END ASC,
+                                city_name ASC
+                    ) AS ranking
+                    FROM city_pollutant_period
+                )
+                SELECT
+                    city_name,
+                    qualitative_category,
+                    dominant_pollutant_abbreviation,
+                    average_sub_index,
+                    average_concentration,
+                    concentration_unit
+            FROM ranked
+            WHERE ranking = 1;
+            SQL,
+                [
+                    'pm25' => PollutantAbbreviation::PM25->value,
+                    'no2' => PollutantAbbreviation::NO2->value,
+                    'o3' => PollutantAbbreviation::O3->value,
+                    'from' => $period->startDate,
+                    'to' => $period->endDate,
+                ],
+                [
+                    'pm25' => Types::STRING,
+                    'no2' => Types::STRING,
+                    'o3' => Types::STRING,
+                    'from' => Types::DATETIME_IMMUTABLE,
+                    'to' => Types::DATETIME_IMMUTABLE,
+                ]
+            );
+
+            if (false === $result) {
+                throw DatabaseAccessRepositoryException::create('Unable to extract the cleanest city data. AverageAirQualityRepository exception occurred: No results have been found.');
+            }
+
+            return AirQualityRepositoryMapper::mapCleanestCity($result);
+        } catch (Exception $exception) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to extract the cleanest city data. AverageAirQualityRepository exception occurred: %s', $exception->getMessage()), $exception);
+        }
+    }
+
+    /**
+     * @param list<AverageCityAirQuality> $aggregativeData
      *
      * @throws DatabaseAccessRepositoryException
      */
-    public function save(array $averageAirQualityData): void
+    public function save(array $aggregativeData): void
     {
-        if ([] === $averageAirQualityData) {
+        if ([] === $aggregativeData) {
             return;
         }
 
-        if (\count($averageAirQualityData) > self::MAX_BATCH_SIZE) {
-            throw DatabaseAccessRepositoryException::create(\sprintf('Dominant concentration batch size exceeds the maximum allowed size of %d (received %d).', self::MAX_BATCH_SIZE, \count($averageAirQualityData)));
+        if (\count($aggregativeData) > self::MAX_BATCH_SIZE) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Dominant concentration batch size exceeds the maximum allowed size of %d (received %d).', self::MAX_BATCH_SIZE, \count($aggregativeData)));
         }
 
         $rows = [];
         $parameters = [];
         $types = [];
 
-        foreach ($averageAirQualityData as $index => $averageCityAirQuality) {
+        foreach ($aggregativeData as $index => $averageCityAirQuality) {
             $prefix = 'city_air_quality_'.$index.'_';
 
             $rows[] = \sprintf(

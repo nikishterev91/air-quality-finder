@@ -13,6 +13,8 @@ use App\AirQualityFinder\Application\Exception\DataSourceException;
 use App\AirQualityFinder\Application\Service\Aggregation\AirQualityAggregationCoordinator;
 use App\AirQualityFinder\Application\Service\Import\ObservationImportCoordinator;
 use App\AirQualityFinder\Application\Service\Synchronization\MonitorCatalogCoordinator;
+use App\AirQualityFinder\Domain\Exception\InvalidConcentrationValueException;
+use App\AirQualityFinder\Domain\Exception\InvalidImportRunStateException;
 use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
 use App\AirQualityFinder\Domain\Exception\UnsupportedMeasurementUnitException;
 
@@ -29,8 +31,10 @@ final readonly class ApplicationCoordinator implements ApplicationCoordinatorInt
      * @throws ApplicationException
      * @throws ApiClientException
      * @throws DataSourceException
+     * @throws InvalidConcentrationValueException
      * @throws UnsupportedMeasurementUnitException
      * @throws UnclassifiedMeasurementException
+     * @throws InvalidImportRunStateException
      */
     public function coordinate(ExecutionContext $context, CoordinatorInterface $coordinator): int
     {

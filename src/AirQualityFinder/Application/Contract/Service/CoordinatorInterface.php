@@ -8,6 +8,7 @@ use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\DataSourceException;
+use App\AirQualityFinder\Domain\Exception\InvalidImportRunStateException;
 use App\AirQualityFinder\Domain\Exception\UnclassifiedMeasurementException;
 use App\AirQualityFinder\Domain\Exception\UnsupportedMeasurementUnitException;
 
@@ -17,6 +18,7 @@ interface CoordinatorInterface
      * @throws ApplicationException
      * @throws ApiClientException
      * @throws DataSourceException
+     * @throws InvalidImportRunStateException
      * @throws UnsupportedMeasurementUnitException
      * @throws UnclassifiedMeasurementException
      */

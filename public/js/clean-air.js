@@ -15,7 +15,7 @@
     const panel = $('results-panel');
     const categories = new Map([
         ['good', 'Good'], ['fair', 'Fair'], ['moderate', 'Moderate'],
-        ['poor', 'Poor'], ['very_poor', 'Very Poor'], ['extremely_poor', 'Extremely Poor'],
+        ['poor', 'Poor'], ['very-poor', 'Very Poor'], ['extremely-poor', 'Extremely Poor'],
     ]);
     const numberFormat = new Intl.NumberFormat('en', { maximumFractionDigits: 2 });
     let pending = false;
@@ -28,7 +28,7 @@
     const today = localDate(now);
 
     const maximumLookUpDate = new Date(now);
-    maximumLookUpDate.setMonth(maximumLookUpDate.getMonth() - 36);
+    maximumLookUpDate.setMonth(maximumLookUpDate.getMonth() - 35);
 
     const earliestAllowedDate = localDate(maximumLookUpDate);
 
@@ -89,12 +89,12 @@
             throw new Error('Invalid response from the search endpoint.');
         }
 
-        $('city_name').textContent = data.city;
-        $('aqi_category').textContent = categories.get(category);
-        $('aqi_value').textContent = `(AQI ${numberFormat.format(data.averageAqi)} / 6)`;
+        $('city-name').textContent = data.city;
+        $('aqi-category').textContent = categories.get(category);
+        $('aqi-value').textContent = `(AQI ${numberFormat.format(data.averageAqi)} / 6)`;
         $('aqi-badge').dataset.category = category;
-        $('pollutant_name').textContent = pollutant.name;
-        $('pollutant_value').textContent = `(${numberFormat.format(pollutant.value)} ${pollutant.unit})`;
+        $('pollutant-name').textContent = `${pollutant.name}`;
+        $('pollutant-value').textContent = `(${numberFormat.format(pollutant.value)} ${pollutant.unit})`;
         empty.hidden = true;
         result.hidden = false;
     }
@@ -110,7 +110,7 @@
             from.value > to.value ||
             to.value > today
         ) {
-            showError('Please select a valid date range within the last 36 months.');
+            showError('Please select a valid date range within the last 35 months.');
             return;
         }
         if (!form.reportValidity()) return;
@@ -123,8 +123,8 @@
         const timeout = setTimeout(() => controller.abort(), 20000);
         try {
             const url = new URL(app.dataset.searchUrl, document.baseURI);
-            url.searchParams.set('from', startDate);
-            url.searchParams.set('to', endDate);
+            url.searchParams.set('from_date', startDate);
+            url.searchParams.set('to_date', endDate);
             const response = await fetch(url, {
                 method: 'GET', headers: { Accept: 'application/json' },
                 signal: controller.signal,

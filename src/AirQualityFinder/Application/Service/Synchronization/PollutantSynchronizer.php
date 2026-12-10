@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\AirQualityFinder\Application\Service\Synchronization;
 
 use App\AirQualityFinder\Application\Contract\Adapter\FlusherInterface;
-use App\AirQualityFinder\Application\Contract\Adapter\PollutantRepositoryInterface;
 use App\AirQualityFinder\Application\DTO\Payload\MonitoringCatalog\Pollutant\PollutantCatalogItems;
+use App\AirQualityFinder\Application\DTO\Result\ExistingPollutants;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Domain\DTO\PollutantMetadata;
 use App\AirQualityFinder\Domain\Entity\Pollutant;
@@ -14,7 +14,6 @@ use App\AirQualityFinder\Domain\Entity\Pollutant;
 final readonly class PollutantSynchronizer
 {
     public function __construct(
-        private PollutantRepositoryInterface $pollutantRepository,
         private FlusherInterface $flusher,
     ) {
     }
@@ -22,9 +21,8 @@ final readonly class PollutantSynchronizer
     /**
      * @throws ApplicationException
      */
-    public function synchronize(PollutantCatalogItems $catalog): int
+    public function synchronize(ExistingPollutants $existingPollutants, PollutantCatalogItems $catalog): int
     {
-        $existingPollutants = $this->pollutantRepository->fetchAll();
         $pollutantsByAbbreviation = $existingPollutants->byAbbreviation;
 
         $recordsProcessed = 0;
