@@ -1,0 +1,27 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+
+env_file=${1:-.env.prod}
+if [ ! -f "$env_file" ]; then
+    echo "Create $env_file from .env.prod.example and configure the domain and secrets first." >&2
+    exit 1
+fi
+
+compose() {
+    docker compose --env-file "$env_file" -f compose.yaml "$@"
+}
+
+# Read only the release value; never source the environment file as shell code.
+configured_release=$(compose config --environment | sed -n 's/^SENTRY_RELEASE=//p')
+SENTRY_RELEASE=${configured_release:-$(git rev-parse --verify HEAD)}
+export SENTRY_RELEASE
+
+compose config --quiet
+compose build --pull app web
+compose pull database
+# Build before stopping the previous release, then migrate once during downtime.
+compose stop scheduler web app
+compose up -d --wait database
+compose run --rm --no-deps app php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
+compose up -d --wait --wait-timeout 180 --remove-orphans

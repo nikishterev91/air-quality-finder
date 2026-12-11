@@ -1,0 +1,3 @@
+framework:
+    # Scheduler generates messages directly; no external queue is configured.
+    messenger: ~
