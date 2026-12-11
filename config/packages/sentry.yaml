@@ -1,0 +1,57 @@
+sentry:
+    dsn: '%env(SENTRY_DSN)%'
+    # Monolog reports both caught and uncaught exceptions without a second listener.
+    register_error_listener: false
+    options:
+        environment: '%kernel.environment%'
+        release: '%env(SENTRY_RELEASE)%'
+        traces_sample_rate: '%env(float:SENTRY_TRACES_SAMPLE_RATE)%'
+        send_default_pii: false
+        max_request_body_size: none
+        http_connect_timeout: 1
+        http_timeout: 2
+        ignore_exceptions:
+            - Symfony\Component\HttpKernel\Exception\NotFoundHttpException
+            - Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException
+            - Symfony\Component\HttpKernel\Exception\BadRequestHttpException
+        ignore_transactions:
+            - 'GET /healthz'
+            - 'GET /healthz/data'
+            - 'GET app_health'
+            - 'GET app_data_health'
+    tracing:
+        enabled: true
+        dbal:
+            enabled: true
+        http_client:
+            enabled: true
+        console:
+            excluded_commands:
+                - cache:clear
+                - cache:warmup
+                - doctrine:migrations:migrate
+                - messenger:consume
+                - sentry:test
+
+when@prod:
+    sentry:
+        options:
+            enable_logs: true
+    services:
+        Sentry\Monolog\ExceptionToSentryIssueHandler:
+            arguments:
+                $hub: '@Sentry\State\HubInterface'
+                $level: !php/const Monolog\Logger::ERROR
+        Sentry\SentryBundle\Monolog\LogsHandler:
+            arguments:
+                $level: !php/const Monolog\Logger::INFO
+    monolog:
+        handlers:
+            sentry_errors:
+                type: service
+                id: Sentry\Monolog\ExceptionToSentryIssueHandler
+                channels: ['!deprecation']
+            sentry_logs:
+                type: service
+                id: Sentry\SentryBundle\Monolog\LogsHandler
+                channels: ['!event', '!doctrine', '!request', '!deprecation']
