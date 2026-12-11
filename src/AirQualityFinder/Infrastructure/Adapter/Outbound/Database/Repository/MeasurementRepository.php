@@ -344,7 +344,7 @@ final readonly class MeasurementRepository implements MeasurementRepositoryInter
 
             return $deleted;
         } catch (Exception $exception) {
-            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to delete measurements. Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to delete measurement records. Measurement repository exception occurred: %s', $exception->getMessage()), $exception);
         }
     }
 
