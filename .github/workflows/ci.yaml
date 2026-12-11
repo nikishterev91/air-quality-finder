@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -32,13 +33,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Start development environment
-        run: docker compose -f compose.dev.yaml up -d --build --wait
+      - name: Validate Docker Compose configuration
+        run: docker compose -f compose.dev.yaml config --quiet
 
-      - name: Prepare Symfony directories
-        run: |
-          mkdir -p var/cache var/log var/data/archive
-          chmod -R u+rwX var
+      - name: Start PostgreSQL
+        run: docker compose -f compose.dev.yaml up -d --wait database
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -47,6 +46,9 @@ jobs:
           extensions: pdo_pgsql
           coverage: none
           tools: composer:v2
+
+      - name: Prepare Symfony directories
+        run: mkdir -p var/cache var/log var/data/archive
 
       - name: Validate Composer configuration
         run: composer validate --strict
