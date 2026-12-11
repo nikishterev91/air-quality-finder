@@ -12,7 +12,7 @@ use App\AirQualityFinder\Application\Exception\ExecutionRangeException;
 use App\AirQualityFinder\Application\Exception\ObservationImportPrerequisitesException;
 use App\AirQualityFinder\Application\Exception\ObservationRetrievalCriteriaException;
 use App\AirQualityFinder\Application\Exception\RequestedDateNotDefinedException;
-use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeProvider;
+use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeResolver;
 use App\AirQualityFinder\Domain\Enum\Derivation;
 use App\AirQualityFinder\Domain\Enum\ImportOperation;
 use App\AirQualityFinder\Domain\Enum\ImportType;
@@ -28,7 +28,7 @@ use App\AirQualityFinder\Domain\Enum\ValidityStatus;
 final readonly class ObservationRetrievalCriteriaDeterminer
 {
     public function __construct(
-        private ExecutionRangeProvider $rangeProvider,
+        private ExecutionRangeResolver $rangeProvider,
     ) {
     }
 
@@ -51,7 +51,7 @@ final readonly class ObservationRetrievalCriteriaDeterminer
             throw ObservationImportPrerequisitesException::create('Cannot determine import retrieval criteria because sampling point or pollutant reference data is missing.');
         }
 
-        [$from, $to] = $this->rangeProvider->provideSamplingPeriod($context);
+        [$from, $to] = $this->rangeProvider->resolveSamplingPeriod($context);
 
         return ObservationRetrievalCriteria::create(
             cityNames: $cityNames,

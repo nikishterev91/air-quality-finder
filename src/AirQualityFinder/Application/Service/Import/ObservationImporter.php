@@ -176,8 +176,8 @@ final readonly class ObservationImporter
             source: $source,
             granularity: $criteria->granularity,
             status: $criteria->status,
-            samplingStart: Date::parse($observation->samplingStart),
-            samplingEnd: Date::parse($observation->samplingEnd)
+            samplingStart: $observation->samplingStart,
+            samplingEnd: $observation->samplingEnd
         );
     }
 }
