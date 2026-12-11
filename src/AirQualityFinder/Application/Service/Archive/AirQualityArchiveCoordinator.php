@@ -12,14 +12,14 @@ use App\AirQualityFinder\Application\Contract\Service\AirQualityArchiveCoordinat
 use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\ArchivingException;
+use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeResolver;
 use App\AirQualityFinder\Application\Service\Recorder\ImportProcessRecorder;
 use App\AirQualityFinder\Application\Utilities\Date;
 
 final readonly class AirQualityArchiveCoordinator implements AirQualityArchiveCoordinatorInterface
 {
-    private const int CUTOFF_PERIOD = 36;
-
     public function __construct(
+        private ExecutionRangeResolver $rangeResolver,
         private ImportProcessRecorder $recorder,
         private TransactionManagerInterface $transactionManager,
         private ArchiveInterface $archive,
@@ -34,28 +34,30 @@ final readonly class AirQualityArchiveCoordinator implements AirQualityArchiveCo
      */
     public function coordinate(ExecutionContext $context): int
     {
-        $now = Date::now();
-        $cutoff = $now->subMonths(self::CUTOFF_PERIOD);
+        [$cutoff, $converted] = $this->rangeResolver->resolveArchivingPeriod();
 
         $this->recorder->start(
             type: $context->type,
             operation: $context->operation,
-            requestedFrom: $now,
+            requestedFrom: Date::now(),
             requestedTo: $cutoff,
         );
 
-        $archivedMeasurements = $this->archive->archiveMeasurements($cutoff);
+        $archivedMeasurements = $this->archive->archiveMeasurements($converted);
 
-        $archivedAverages = $this->archive->archiveAverages($cutoff);
+        $archivedAverages = $this->archive->archiveAverages($converted);
 
         $this->transactionManager->begin();
 
         try {
-            $deletedMeasurements = $this->measurementRepository->delete($archivedMeasurements, $cutoff);
-            $deletedAverages = $this->averageCityAirQualityRepository->delete($archivedAverages, $cutoff);
+            $deletedMeasurements = $this->measurementRepository->delete($archivedMeasurements, $converted);
+            $deletedAverages = $this->averageCityAirQualityRepository->delete($archivedAverages, $converted);
 
             $archivedCount = $deletedMeasurements + $deletedAverages;
+
             $this->recorder->complete($archivedCount, Date::now());
+
+            $this->transactionManager->commit();
 
             return $archivedCount;
         } catch (\Exception $exception) {

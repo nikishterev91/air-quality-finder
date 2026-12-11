@@ -21,5 +21,5 @@ interface AverageCityAirQualityRepositoryInterface
      */
     public function save(array $aggregativeData): void;
 
-    public function delete(int $archivedCount, \DateTimeImmutable $cutoff): int;
+    public function delete(int $archivedCount, string $cutoff): int;
 }
