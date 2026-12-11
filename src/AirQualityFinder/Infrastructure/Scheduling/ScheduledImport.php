@@ -17,8 +17,8 @@ use Symfony\Component\Scheduler\Attribute\AsCronTask;
 #[AsCronTask(self::CRON_EXPRESSION, timezone: self::TIMEZONE)]
 final readonly class ScheduledImport
 {
-    public const string CRON_EXPRESSION = '17 3 * * *';
-    public const string TIMEZONE = 'UTC';
+    public const string CRON_EXPRESSION = '0 20 * * *';
+    public const string TIMEZONE = 'Europe/Sofia';
 
     public function __construct(
         private HubInterface $sentry,
