@@ -9,7 +9,7 @@
 parameters:
     app.eea_download_dir: '%kernel.project_dir%/%env(resolve:EEA_DOWNLOAD_DIR)%'
     app.eea_extraction_dir: '%kernel.project_dir%/%env(resolve:EEA_EXTRACTION_DIR)%'
-    app.archive_directory: '%kernel.project_dir%/var/archive'
+    app.archive_directory: '%kernel.project_dir%/%env(resolve:AIR_QUALITY_ARCHIVE_DIR)%'
     app.measurement_script: '%kernel.project_dir%/src/AirQualityFinder/Infrastructure/Adapter/Outbound/Archive/Sql/archive_measurements.sql'
     app.averages_script: '%kernel.project_dir%/src/AirQualityFinder/Infrastructure/Adapter/Outbound/Archive/Sql/archive_air_quality_averages.sql'
 
