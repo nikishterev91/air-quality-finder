@@ -1,0 +1,15 @@
+.git
+.agents
+.codex
+.idea
+.DS_Store
+.env.*
+!.env.prod.example
+vendor
+var
+node_modules
+.php-cs-fixer.cache
+config/reference.php
+public/bundles
+output
+tmp

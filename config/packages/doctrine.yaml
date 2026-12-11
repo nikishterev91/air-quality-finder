@@ -1,6 +1,7 @@
 doctrine:
     dbal:
-        url: '%env(resolve:DATABASE_URL)%'
+        # URL-encoded credentials contain percent signs, not container parameters.
+        url: '%env(DATABASE_URL)%'
 
         profiling_collect_backtrace: '%kernel.debug%'
     orm:
@@ -30,6 +31,18 @@ when@test:
 
 when@prod:
     doctrine:
+        # docker exec does not inherit variables exported by the PID 1 entrypoint.
+        # Read credentials directly so web workers and CLI commands use the same DB.
+        dbal:
+            url: null
+            driver: pdo_pgsql
+            host: database
+            port: 5432
+            dbname: '%env(POSTGRES_DB)%'
+            user: '%env(POSTGRES_USER)%'
+            password: '%env(POSTGRES_PASSWORD)%'
+            server_version: '16'
+            charset: utf8
         orm:
             query_cache_driver:
                 type: pool

@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -22,27 +23,21 @@ jobs:
     name: Code Quality
     runs-on: ubuntu-latest
 
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_DB: air_quality_finder
-          POSTGRES_USER: app
-          POSTGRES_PASSWORD: postgres
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U app -d air_quality_finder"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 5
-
     env:
+      POSTGRES_DB: air_quality_finder
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: postgres
       DATABASE_URL: "postgresql://app:postgres@127.0.0.1:5432/air_quality_finder?serverVersion=16&charset=utf8"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
+
+      - name: Validate Docker Compose configuration
+        run: docker compose -f compose.dev.yaml config --quiet
+
+      - name: Start PostgreSQL
+        run: docker compose -f compose.dev.yaml up -d --wait database
 
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
@@ -51,6 +46,9 @@ jobs:
           extensions: pdo_pgsql
           coverage: none
           tools: composer:v2
+
+      - name: Prepare Symfony directories
+        run: mkdir -p var/cache var/log var/data/archive
 
       - name: Validate Composer configuration
         run: composer validate --strict
@@ -69,3 +67,7 @@ jobs:
 
       - name: Run PHPStan
         run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Stop development environment
+        if: always()
+        run: docker compose -f compose.dev.yaml down

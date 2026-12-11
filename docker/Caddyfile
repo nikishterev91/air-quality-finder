@@ -1,0 +1,28 @@
+(application) {
+root * /app/public
+encode zstd gzip
+php_fastcgi app:9000 {
+capture_stderr
+read_timeout 60s
+}
+file_server
+}
+
+{$SERVER_NAME} {
+import application
+header -Server
+log {
+output stdout
+format json
+}
+}
+
+# Container-only readiness listener; port 8080 is never published on the host.
+http://:8080 {
+handle /healthz {
+import application
+}
+handle {
+respond 404
+}
+}
