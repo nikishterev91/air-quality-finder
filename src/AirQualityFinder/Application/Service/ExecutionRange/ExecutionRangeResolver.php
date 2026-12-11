@@ -16,10 +16,16 @@ use App\AirQualityFinder\Domain\Enum\ImportType;
  * @phpstan-type SamplingPeriod array{
  *      0: \DateTimeImmutable,
  *      1: \DateTimeImmutable
- *  }
+ * }
+ * @phpstan-type ArchivingPeriod array{
+ *       0: \DateTimeImmutable,
+ *       1: string
+ * }
  */
-final readonly class ExecutionRangeProvider
+final readonly class ExecutionRangeResolver
 {
+    private const int ARCHIVING_PERIOD = 36;
+
     public function __construct(
         private ImportRunRepositoryInterface $importRunRepository,
     ) {
@@ -31,7 +37,7 @@ final readonly class ExecutionRangeProvider
      * @throws RequestedDateNotDefinedException
      * @throws ExecutionRangeException
      */
-    public function provideSamplingPeriod(ExecutionContext $context): array
+    public function resolveSamplingPeriod(ExecutionContext $context): array
     {
         if (ImportType::HISTORICAL_BACKFILL === $context->type) {
             return [$context->getPeriodStart(), $context->getPeriodEnd()];
@@ -47,5 +53,19 @@ final readonly class ExecutionRangeProvider
         }
 
         return [$latestDate, Date::now()];
+    }
+
+    /**
+     * @return ArchivingPeriod
+     */
+    public function resolveArchivingPeriod(): array
+    {
+        $cutoff = Date::now()->subMonths(self::ARCHIVING_PERIOD);
+
+        $converted = $cutoff
+            ->setTimezone(new \DateTimeZone('UTC'))
+            ->format('Y-m-d\TH:i:s.uP');
+
+        return [$cutoff, $converted];
     }
 }

@@ -11,10 +11,10 @@ interface ArchiveInterface
     /**
      * @throws ArchivingException
      */
-    public function archiveMeasurements(\DateTimeImmutable $before): int;
+    public function archiveMeasurements(string $before): int;
 
     /**
      * @throws ArchivingException
      */
-    public function archiveAverages(\DateTimeImmutable $before): int;
+    public function archiveAverages(string $before): int;
 }

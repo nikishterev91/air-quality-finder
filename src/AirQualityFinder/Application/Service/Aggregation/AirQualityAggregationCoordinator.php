@@ -9,13 +9,13 @@ use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
 use App\AirQualityFinder\Application\Exception\ExecutionRangeException;
 use App\AirQualityFinder\Application\Exception\RequestedDateNotDefinedException;
-use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeProvider;
+use App\AirQualityFinder\Application\Service\ExecutionRange\ExecutionRangeResolver;
 use App\AirQualityFinder\Application\Service\Loader\ReferencePreloader;
 
 final readonly class AirQualityAggregationCoordinator implements AirQualityAggregationCoordinatorInterface
 {
     public function __construct(
-        private ExecutionRangeProvider $rangeProvider,
+        private ExecutionRangeResolver $rangeProvider,
         private ReferencePreloader $preloader,
         private AirQualityAggregator $aggregator,
     ) {
@@ -28,7 +28,7 @@ final readonly class AirQualityAggregationCoordinator implements AirQualityAggre
      */
     public function coordinate(ExecutionContext $context): int
     {
-        [$samplingStart, $samplingEnd] = $this->rangeProvider->provideSamplingPeriod($context);
+        [$samplingStart, $samplingEnd] = $this->rangeProvider->resolveSamplingPeriod($context);
 
         [$cities, $pollutants] = $this->preloader->loadForAggregation();
 

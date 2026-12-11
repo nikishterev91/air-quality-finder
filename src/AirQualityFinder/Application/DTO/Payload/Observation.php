@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\AirQualityFinder\Application\DTO\Payload;
 
+use App\AirQualityFinder\Application\Utilities\Date;
+
 final readonly class Observation
 {
     /**
@@ -19,8 +21,8 @@ final readonly class Observation
         public string $concentrationValue,
         public string $samplingPointExternalId,
         public string $pollutantExternalId,
-        public string $samplingStart,
-        public string $samplingEnd,
+        public \DateTimeImmutable $samplingStart,
+        public \DateTimeImmutable $samplingEnd,
     ) {
     }
 
@@ -40,14 +42,15 @@ final readonly class Observation
         string $samplingStart,
         string $samplingEnd,
     ): self {
+
         return new self(
             $origin,
             $unit,
             $concentrationValue,
             $samplingPointExternalId,
             $pollutantExternalId,
-            $samplingStart,
-            $samplingEnd
+            Date::parse($samplingStart),
+            Date::parse($samplingEnd),
         );
     }
 }
