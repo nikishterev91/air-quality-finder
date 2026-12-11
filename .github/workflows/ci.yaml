@@ -35,6 +35,11 @@ jobs:
       - name: Start development environment
         run: docker compose -f compose.dev.yaml up -d --build --wait
 
+      - name: Prepare Symfony directories
+        run: |
+          mkdir -p var/cache var/log var/data/archive
+          chmod -R u+rwX var
+
       - name: Set up PHP
         uses: shivammathur/setup-php@v2
         with:
