@@ -225,20 +225,20 @@ final readonly class AverageCityAirQualityRepository implements AverageCityAirQu
     /**
      * @throws DatabaseAccessRepositoryException
      */
-    public function delete(int $archivedCount, \DateTimeImmutable $cutoff): int
+    public function delete(int $archivedCount, string $cutoff): int
     {
         try {
             $existingRecords = $this->connection->fetchOne(
                 <<<'SQL'
                 SELECT COUNT(caqa.id)
                 FROM city_air_quality_averages caqa
-                WHERE caqa.measured_at < :cutoff
+                WHERE caqa.measured_at < :cutoff::TIMESTAMPTZ
             SQL,
                 [
                     'cutoff' => $cutoff,
                 ],
                 [
-                    'cutoff' => Types::DATETIME_IMMUTABLE,
+                    'cutoff' => Types::STRING,
                 ]
             );
         } catch (Exception $exception) {
@@ -249,22 +249,22 @@ final readonly class AverageCityAirQualityRepository implements AverageCityAirQu
             throw DatabaseAccessRepositoryException::create(\sprintf('Unable to retrieve city air quality averages for deletion. Expected a numeric result from fetchOne(), got "%s".', \get_debug_type($existingRecords)));
         }
 
-        //        if ((int) $existingRecords !== $archivedCount) {
-        //            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to delete measurements. Existing records "%s" does not match archived count "%s"', $existingRecords, $archivedCount));
-        //        }
+        if ((int) $existingRecords !== $archivedCount) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unable to delete averages. Existing records "%s" does not match archived count "%s"', $existingRecords, $archivedCount));
+        }
 
         try {
             /** @var int $deleted */
             $deleted = $this->connection->executeStatement(
                 <<<'SQL'
                 DELETE FROM city_air_quality_averages caqa
-                WHERE caqa.measured_at < :cutoff
+                WHERE caqa.measured_at < :cutoff::TIMESTAMPTZ
             SQL,
                 [
                     'cutoff' => $cutoff,
                 ],
                 [
-                    'cutoff' => Types::DATETIME_IMMUTABLE,
+                    'cutoff' => Types::STRING,
                 ]
             );
 

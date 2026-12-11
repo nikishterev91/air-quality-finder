@@ -28,11 +28,11 @@ final readonly class DuckDbParquetArchiver implements ArchiveInterface
     /**
      * @throws DuckDbArchivingException
      */
-    public function archiveMeasurements(\DateTimeImmutable $before): int
+    public function archiveMeasurements(string $before): int
     {
         $filePath = $this->resolveArchivePath(\sprintf(
             'measurements-%s-%s.parquet',
-            $before->format('Y-m-d'),
+            $before,
             $this->randomBytes(self::MEASUREMENT_ARCHIVING_PROCESS),
         ));
 
@@ -42,11 +42,11 @@ final readonly class DuckDbParquetArchiver implements ArchiveInterface
     /**
      * @throws DuckDbArchivingException
      */
-    public function archiveAverages(\DateTimeImmutable $before): int
+    public function archiveAverages(string $before): int
     {
         $filePath = $this->resolveArchivePath(\sprintf(
             'averages-%s-%s.parquet',
-            $before->format('Y-m-d'),
+            $before,
             $this->randomBytes(self::AVERAGES_ARCHIVING_PROCESS),
         ));
 
@@ -56,7 +56,7 @@ final readonly class DuckDbParquetArchiver implements ArchiveInterface
     /**
      * @throws DuckDbArchivingException
      */
-    private function executeArchive(string $script, \DateTimeImmutable $before, string $filePath): int
+    private function executeArchive(string $script, string $before, string $filePath): int
     {
         if (!\is_dir($this->archiveDirectory) || !\is_writable($this->archiveDirectory)) {
             throw DuckDbArchivingException::create(\sprintf('Archive directory "%s" does not exist or is not writable.', $this->archiveDirectory));
@@ -65,7 +65,7 @@ final readonly class DuckDbParquetArchiver implements ArchiveInterface
         $sql = $this->getSql($script, $before, $filePath);
 
         $process = new Process(
-            ['duckdb', '-list', '-noheader', ':memory:'],
+            ['duckdb', '-bail', '-list', '-noheader', ':memory:'],
             null,
             [
                 'PGHOST' => 'database',
@@ -90,13 +90,17 @@ final readonly class DuckDbParquetArchiver implements ArchiveInterface
             throw DuckDbArchivingException::create(\sprintf('Invalid archival record count. for script "%s" with name "%s"', $script, $filePath));
         }
 
+        if (!\is_file($filePath)) {
+            throw DuckDbArchivingException::create(\sprintf('DuckDB completed without creating the expected archive file "%s".', $filePath));
+        }
+
         return (int) $output;
     }
 
     /**
      * @throws DuckDbArchivingException
      */
-    private function getSql(string $script, \DateTimeImmutable $before, string $filePath): string
+    private function getSql(string $script, string $before, string $filePath): string
     {
         $content = \file_get_contents($script);
 
@@ -113,7 +117,7 @@ final readonly class DuckDbParquetArchiver implements ArchiveInterface
 
         return \str_replace(
             ['{{CUTOFF}}', '{{FILE}}'],
-            [$before->format('Y-m-d'), \str_replace("'", "''", $filePath)],
+            [$before, \str_replace("'", "''", $filePath)],
             $content,
         );
     }
