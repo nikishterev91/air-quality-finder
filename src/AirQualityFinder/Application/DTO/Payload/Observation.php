@@ -42,7 +42,6 @@ final readonly class Observation
         string $samplingStart,
         string $samplingEnd,
     ): self {
-
         return new self(
             $origin,
             $unit,
