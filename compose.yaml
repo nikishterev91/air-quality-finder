@@ -39,7 +39,7 @@ x-app: &app
     TZ: UTC
   volumes:
     - import_data:/app/var/data
-    - archive_data:/app/var/archive
+    - archive_data:/app/data/var/archive
   tmpfs:
     - /tmp:uid=33,gid=33,mode=1777
     - /app/var/cache:uid=33,gid=33,mode=0770
