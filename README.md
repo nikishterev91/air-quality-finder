@@ -110,7 +110,7 @@ I also used AI as a discussion partner for PHPStan type shapes, architectural de
 ## What I Would Do With More Time
 
 - **Date handling:** Introduce a dedicated private library for date handling, improving its consistency, responsibilities, and reuse across the application.
-- Testing: Introduce a private Behat library for functional testing and use PHPUnit for domain-level unit testing, followed by more extensive test coverage across the application.
+- **Testing:** Introduce a private Behat library for functional testing and use PHPUnit for domain-level unit testing, followed by more extensive test coverage across the application.
 - **DuckDB integration:** Investigate the possibility of using a PHP DuckDB extension to simplify and improve the processing of external Parquet datasets.
 - **Frontend:** Write my own JavaScript and HTML instead of relying on AI-generated frontend implementation, giving me more control over the code and its maintainability.
 - **Architecture and implementation:** Revisit some of the architectural and implementation decisions made, addressing existing limitations and improving the overall design.
@@ -130,10 +130,31 @@ I also used AI as a discussion partner for PHPStan type shapes, architectural de
    docker compose -f compose.dev.yaml up -d --build
    ```
 
-3. Access the application:
+3. Create the PostgreSQL database:
 
-   http://localhost:8000
+   ```bash
+   docker compose -f compose.dev.yaml exec app php bin/console doctrine:database:create
+   ```
 
+4. Run the database migrations:
+
+   ```bash
+   docker compose -f compose.dev.yaml exec app php bin/console doctrine:migrations:migrate --no-interaction
+   ```
+
+5. Connect to PostgreSQL using the credentials configured in `.env`:
+    - Host: `127.0.0.1`
+    - Port: `5432`
+    - Database: value of `POSTGRES_DB`
+    - Username: value of `POSTGRES_USER`
+    - Password: value of `POSTGRES_PASSWORD`
+
+    <br>
+
+6. Access the application:
+
+   [http://localhost:8000](http://localhost:8000)
+   
 ## Initial Data Population
 
 After deploying the application, the following commands simulate the initial production data ingestion and processing sequence. They must be executed in order because each stage depends on data prepared by the previous stages.
@@ -172,6 +193,8 @@ bin/console app:air-quality:execute-context historical_backfill hourly_import 20
 
 Imports hourly measurements for the specified period.
 
+**Note:** This operation can take up to approximately two minutes to process, depending on the amount of data.
+
 ### 5. Derive daily sub-indices from hourly measurements
 
 ```bash
@@ -179,8 +202,6 @@ bin/console app:air-quality:execute-context historical_backfill daily_sub_index_
 ```
 
 Processes hourly measurements and derives daily sub-indices where EEA-provided daily measurements are unavailable.
-
-**Note:** This operation can take up to approximately two minutes to process, depending on the amount of data.
 
 ### 6. Aggregate city-level air quality
 
@@ -214,10 +235,15 @@ Once all the above operations have completed successfully, the database will con
 
 Daily scheduled tasks execute the same processes without explicit date arguments, as the application determines the required period based on the latest successfully completed run of each operation
 
+## Known Limitations
+
+- **Missing aggregated data:** If the selected period includes dates for which aggregated average data is not yet available (typically the most recent two days), the backend returns an internal server error as a JSON response instead of an empty result.
+- **Date range:** The frontend limits the selectable period to 35 months, while the backend supports a maximum range of 36 months.
+
 ## Performance
 
 - **Memory usage:** Memory consumption remains between 39 MB and 54 MB across different import operations, measured using PHP memory usage functions.
-- **Database queries:** The slowest measured query takes 83 ms, while client-facing queries range from 1 to 33 ms, depending on the selected period. Measurements were taken using `EXPLAIN ANALYZE` with buffer statistics in DBeaver. I also experimented with partial indexes, which improved some queries. However, PostgreSQL continued to favour sequential scans for others, indicating that some initial assumptions about index usage and query execution needed refinement.
+- **Database queries:** The slowest measured query takes 85 ms, while client-facing queries range from 1 to 33 ms, depending on the selected period. Measurements were taken using `EXPLAIN ANALYZE` with buffer statistics in DBeaver. I also experimented with partial indexes, which improved some queries. However, PostgreSQL continued to favour sequential scans for others, indicating that some initial assumptions about index usage and query execution needed refinement.
 - **HTTP response time:** Client-facing response times range from 170 to 180 ms, both locally and in production.
 
 Any additional information regarding the assignment has been shared separately with the HR team.
