@@ -60,7 +60,7 @@ COPY --chmod=755 docker/entrypoint.sh /usr/local/bin/app-entrypoint
 COPY --chmod=755 docker/healthcheck.sh /usr/local/bin/app-healthcheck
 COPY --chmod=755 docker/import-context.sh /usr/local/bin/import-context
 COPY --from=build /app /app
-RUN mkdir -p var/cache var/data var/log var/archive \
+RUN mkdir -p var/cache var/share var/data var/log var/archive \
     && chown -R www-data:www-data var
 USER www-data
 ENTRYPOINT ["app-entrypoint"]
