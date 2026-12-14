@@ -206,7 +206,7 @@ Processes hourly measurements and derives daily sub-indices where EEA-provided d
 ### 6. Aggregate city-level air quality
 
 ```bash
-bin/console app:air-quality:execute-context historical_backfill city_air_quality_aggregation 2022-01-01 2026-12-01 -vvv
+bin/console app:air-quality:execute-context historical_backfill city_air_quality_aggregation 2022-01-01 2026-12-10 -vvv
 ```
 
 Aggregates daily air-quality results by city, calculating the average air-quality index, average concentration and dominant pollutant for each city and day.
