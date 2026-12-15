@@ -37,6 +37,35 @@ final readonly class AverageCityAirQualityRepository implements AverageCityAirQu
     /**
      * @throws DatabaseAccessRepositoryException
      */
+    public function findLatestAggregationDate(): ?string
+    {
+        try {
+            $result = $this->connection->fetchOne(
+                <<<'SQL'
+                    SELECT caqa.measured_at
+                    FROM city_air_quality_averages caqa
+                    ORDER BY caqa.measured_at DESC
+                    LIMIT 1
+                SQL
+            );
+        } catch (Exception $exception) {
+            throw DatabaseAccessRepositoryException::create('Unable to extract latest aggregation date.', $exception);
+        }
+
+        if (false === $result) {
+            return null;
+        }
+
+        if (!\is_string($result)) {
+            throw DatabaseAccessRepositoryException::create(\sprintf('Unexpected result type "%s" when extracting latest aggregation date.', \get_debug_type($result)));
+        }
+
+        return $result;
+    }
+
+    /**
+     * @throws DatabaseAccessRepositoryException
+     */
     public function findCleanestCity(AirQualityPeriod $period): CleanestCity
     {
         try {
