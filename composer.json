@@ -86,7 +86,7 @@
         "post-update-cmd": [
             "@auto-scripts"
         ],
-        "phpstan": "phpstan analyse --no-progress",
+        "phpstan": "phpstan analyse --no-progress --memory-limit=256M",
         "php-cs-fix": "php-cs-fixer fix",
         "php-cs-check": "php-cs-fixer fix --dry-run --diff"
     },

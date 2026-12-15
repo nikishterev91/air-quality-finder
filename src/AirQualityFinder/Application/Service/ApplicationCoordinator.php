@@ -9,6 +9,7 @@ use App\AirQualityFinder\Application\Contract\Service\CoordinatorInterface;
 use App\AirQualityFinder\Application\DTO\Input\ExecutionContext;
 use App\AirQualityFinder\Application\Exception\ApiClientException;
 use App\AirQualityFinder\Application\Exception\ApplicationException;
+use App\AirQualityFinder\Application\Exception\ArchivingException;
 use App\AirQualityFinder\Application\Exception\DataSourceException;
 use App\AirQualityFinder\Application\Service\Aggregation\AirQualityAggregationCoordinator;
 use App\AirQualityFinder\Application\Service\Archive\AirQualityArchiveCoordinator;
@@ -33,6 +34,7 @@ final readonly class ApplicationCoordinator implements ApplicationCoordinatorInt
      * @throws ApplicationException
      * @throws ApiClientException
      * @throws DataSourceException
+     * @throws ArchivingException
      * @throws InvalidConcentrationValueException
      * @throws UnsupportedMeasurementUnitException
      * @throws UnclassifiedMeasurementException

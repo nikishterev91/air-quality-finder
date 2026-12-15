@@ -12,6 +12,11 @@ interface AverageCityAirQualityRepositoryInterface
     /**
      * @throws DatabaseAccessRepositoryException
      */
+    public function findLatestAggregationDate(): ?string;
+
+    /**
+     * @throws DatabaseAccessRepositoryException
+     */
     public function findCleanestCity(AirQualityPeriod $period): CleanestCity;
 
     /**

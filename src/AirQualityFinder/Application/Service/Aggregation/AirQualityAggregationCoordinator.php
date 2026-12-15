@@ -28,7 +28,7 @@ final readonly class AirQualityAggregationCoordinator implements AirQualityAggre
      */
     public function coordinate(ExecutionContext $context): int
     {
-        [$samplingStart, $samplingEnd] = $this->rangeProvider->resolveSamplingPeriod($context);
+        [$samplingStart, $samplingEnd] = $this->rangeProvider->resolveAggregatedPeriod($context);
 
         [$cities, $pollutants] = $this->preloader->loadForAggregation();
 
